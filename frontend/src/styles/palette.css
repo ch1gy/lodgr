@@ -269,7 +269,15 @@ kbd {
 .lg-tribar__dismiss:hover { color: var(--cream); }
 
 /* Checkbox column in rows */
+/* Taken out of the row's grid flow: the grid templates in list.css have one
+   track per data column, so an extra in-flow child (present only on desk rows
+   for open tickets) shifted every column one place to the right. The row's
+   left padding (40px, 28px on tablets) leaves room for the box. */
 .lg-row__sel {
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
   align-items: center;
   justify-content: center;

@@ -74,6 +74,50 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  e2e:
+    name: End-to-end (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # The suite builds the frontend and the backend itself (support/global-setup.ts),
+      # then starts the backend on a temp data folder with throwaway secrets.
+      - name: Install frontend dependencies
+        run: npm install
+        working-directory: frontend
+
+      - name: Install e2e dependencies
+        run: npm ci
+        working-directory: e2e
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: e2e
+
+      - name: Run end-to-end tests
+        run: npx playwright test
+        working-directory: e2e
+
+      - name: Upload screenshots, traces and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: e2e/results/
+          retention-days: 14
+
   build-windows:
     name: Build (Windows)
     runs-on: windows-latest

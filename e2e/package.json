@@ -1,0 +1,16 @@
+{
+  "name": "lodgr-e2e",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "End-to-end browser tests: drives the built frontend against a real backend started on throwaway data.",
+  "scripts": {
+    "test": "playwright test",
+    "browsers": "playwright install chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1",
+    "@types/node": "22.19.1"
+  }
+}

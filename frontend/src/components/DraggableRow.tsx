@@ -33,6 +33,8 @@ export function DraggableRow({ id, status, children }: Props) {
   // threshold = 33% of row width measured at pointer-down (§10.3)
   const threshold   = useRef(130);
   const closeTimer  = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The element holding pointer capture while a horizontal swipe is in progress.
+  const captured    = useRef<{ el: HTMLDivElement; pointerId: number } | null>(null);
 
   const { show } = useToast();
   const qc = useQueryClient();
@@ -69,8 +71,10 @@ export function DraggableRow({ id, status, children }: Props) {
     didDrag.current = false;
     axisLock.current = null;
     threshold.current = (wrapRef.current?.offsetWidth ?? 400) * 0.33;
-    // iOS can throw InvalidStateError if the browser already claimed the gesture
-    try { (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId); } catch { /* iOS InvalidStateError — ignore */ }
+    // No pointer capture yet. Capturing here would retarget the pointerup and
+    // the click to this wrapper, so a plain click never reached the inner
+    // <Link> and tickets could not be opened. Capture starts once the gesture
+    // is known to be a horizontal swipe (see onPointerMove).
   }, []);
 
   const onPointerMove = useCallback((e: React.PointerEvent) => {
@@ -81,6 +85,14 @@ export function DraggableRow({ id, status, children }: Props) {
     // Decide axis on first significant movement — 6px matches mm-app.jsx reference
     if (axisLock.current === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
       axisLock.current = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
+      if (axisLock.current === 'h') {
+        const el = e.currentTarget as HTMLDivElement;
+        // iOS can throw InvalidStateError if the browser already claimed the gesture
+        try {
+          el.setPointerCapture(e.pointerId);
+          captured.current = { el, pointerId: e.pointerId };
+        } catch { /* iOS InvalidStateError — ignore */ }
+      }
     }
 
     // Vertical scroll wins — don't translate the row
@@ -97,6 +109,10 @@ export function DraggableRow({ id, status, children }: Props) {
   }, [setTranslate]);
 
   const onPointerUp = useCallback(() => {
+    if (captured.current) {
+      try { captured.current.el.releasePointerCapture(captured.current.pointerId); } catch { /* already released */ }
+      captured.current = null;
+    }
     if (!dragging.current) return;
     dragging.current = false;
     const dx = curDx.current;

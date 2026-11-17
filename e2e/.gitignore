@@ -1,0 +1,6 @@
+# Playwright output: screenshots, traces, HTML report
+results/
+test-results/
+playwright-report/
+blob-report/
+node_modules/

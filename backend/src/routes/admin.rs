@@ -386,6 +386,7 @@ pub struct UpdateDeskProfileRequest {
     pub city: Option<String>,
     pub phone: Option<String>,
     pub vat_number: Option<String>,
+    pub payment_details: Option<String>,
 }
 
 pub async fn update_desk_profile(
@@ -404,6 +405,10 @@ pub async fn update_desk_profile(
             city: body.city.as_deref().unwrap_or(&current.city),
             phone: body.phone.as_deref().unwrap_or(&current.phone),
             vat_number: body.vat_number.as_deref().unwrap_or(&current.vat_number),
+            payment_details: body
+                .payment_details
+                .as_deref()
+                .unwrap_or(&current.payment_details),
         },
     )
     .await?;

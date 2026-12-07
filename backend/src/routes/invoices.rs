@@ -1,14 +1,12 @@
 use axum::{
     extract::{Path, Query, State},
     http::{header, StatusCode},
-    response::{Html, IntoResponse},
+    response::IntoResponse,
     Json,
 };
 use chrono::NaiveDate;
 use serde::Deserialize;
 use sqlx::SqlitePool;
-use std::process::Stdio;
-use tokio::io::AsyncWriteExt;
 use uuid::Uuid;
 
 use crate::{
@@ -73,6 +71,30 @@ fn html_esc(s: &str) -> String {
         .replace('<', "&lt;")
         .replace('>', "&gt;")
         .replace('"', "&quot;")
+}
+
+/// One "label value" line in the From block; nothing when the value is blank.
+fn desk_line(label: &str, value: &str) -> String {
+    if value.trim().is_empty() {
+        return String::new();
+    }
+    format!(
+        "<div class=\"inv__metaMono\"><span class=\"k\">{}</span>{}</div>",
+        html_esc(label),
+        html_esc(value)
+    )
+}
+
+/// The payment-instructions block printed above the notes; nothing when blank.
+/// Line breaks are kept by CSS (`white-space:pre-line`), the text is escaped.
+fn payment_section(details: &str) -> String {
+    if details.trim().is_empty() {
+        return String::new();
+    }
+    format!(
+        "<div class=\"inv__pay\"><div class=\"k\">Payment</div><div class=\"v\">{}</div></div>",
+        html_esc(details.trim())
+    )
 }
 
 fn fmt_num(n: u64) -> String {
@@ -211,13 +233,6 @@ fn render_invoice_html(inv: &InvoiceResponse, desk: &DeskProfile) -> String {
         .map(|d| d.format("%B %Y").to_string())
         .unwrap_or_else(|_| inv.issued_date.clone());
 
-    let vol_num = inv
-        .number
-        .split('-')
-        .next_back()
-        .unwrap_or(&inv.number)
-        .trim_start_matches('0');
-
     let kra_line = inv
         .kra_number
         .as_deref()
@@ -251,9 +266,8 @@ fn render_invoice_html(inv: &InvoiceResponse, desk: &DeskProfile) -> String {
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:ital,wght@0,400;0,500;0,600;1,400&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:"/>
+<style>{font_css}</style>
 <style>
 *,*::before,*::after{{box-sizing:border-box;margin:0;padding:0}}
 html,body{{background:#ece5d3;padding:0;margin:0;height:100%}}
@@ -318,18 +332,13 @@ html,body{{background:#ece5d3;padding:0;margin:0;height:100%}}
 .inv__colo .vol{{font-family:var(--display);font-style:italic;font-size:13px;letter-spacing:0;text-transform:none}}
 .inv__colo .right{{display:flex;gap:16px;align-items:baseline}}
 .inv__colo .sep{{opacity:.4}}
-.inv__print-btn{{
-  position:fixed;bottom:24px;right:24px;
-  background:var(--ink);color:var(--paper);
-  font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;
-  border:none;padding:10px 18px;cursor:pointer;
-}}
-.inv__print-btn:hover{{background:var(--red)}}
+.inv__pay{{margin-top:32px;padding-top:22px;border-top:1px solid var(--ink);page-break-inside:avoid}}
+.inv__pay .k{{font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--mid);margin-bottom:8px}}
+.inv__pay .v{{font-family:var(--sans);font-weight:500;font-size:13px;color:var(--ink-soft);line-height:1.55;white-space:pre-line}}
 @media print{{
   @page{{size:A4;margin:0}}
   html,body{{background:var(--paper)!important;padding:0}}
   .inv{{width:100%}}
-  .inv__print-btn{{display:none}}
   .inv__mast{{position:running(header)}}
 }}
 </style>
@@ -338,7 +347,7 @@ html,body{{background:#ece5d3;padding:0;margin:0;height:100%}}
 <article class="inv">
   <header class="inv__mast">
     <span class="word">{me_name}</span>
-    <span class="est">est. {proj_month}</span>
+    <span class="est">{proj_month}</span>
   </header>
   <section class="inv__body">
     <div class="inv__head">
@@ -362,6 +371,8 @@ html,body{{background:#ece5d3;padding:0;margin:0;height:100%}}
         <div class="inv__metaLine">{me_role}</div>
         <div class="inv__metaLine">{me_email}</div>
         <div class="inv__metaLine">{me_site}</div>
+        {me_phone_line}
+        {me_vat_line}
       </div>
       <div>
         <div class="inv__metaLabel">Dates</div>
@@ -390,10 +401,11 @@ html,body{{background:#ece5d3;padding:0;margin:0;height:100%}}
         <div class="inv__due"><span class="lbl">Due by</span>{due_date}</div>
       </div>
     </div>
+    {payment_section}
     {notes_section}
   </section>
   <footer class="inv__colo">
-    <span class="vol">Vol. 1 &#183; No. {vol_num}</span>
+    <span class="vol">Invoice {number}</span>
     <span class="right">
       <span>{me_email}</span><span class="sep">&#183;</span>
       <span>{me_site}</span><span class="sep">&#183;</span>
@@ -401,9 +413,12 @@ html,body{{background:#ece5d3;padding:0;margin:0;height:100%}}
     </span>
   </footer>
 </article>
-<button class="inv__print-btn" onclick="window.print()">Print / Save PDF ↓</button>
 </body>
 </html>"#,
+        font_css = crate::pdf::font_face_css(),
+        me_phone_line = desk_line("Tel", &desk.phone),
+        me_vat_line = desk_line("VAT / PIN", &desk.vat_number),
+        payment_section = payment_section(&desk.payment_details),
         me_name = html_esc(&desk.name),
         me_role = html_esc(&desk.tagline),
         me_email = html_esc(&desk.email),
@@ -425,7 +440,6 @@ html,body{{background:#ece5d3;padding:0;margin:0;height:100%}}
         editor_note = html_esc(&inv.editor_note),
         subtotals_html = subtotals_html,
         total = fmt_num(total),
-        vol_num = html_esc(vol_num),
         notes_section = if note_rows.is_empty() {
             String::new()
         } else {
@@ -935,7 +949,7 @@ pub async fn delete(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// Generates and streams a PDF download of the invoice via Puppeteer.
+/// Renders the invoice to a PDF. Preview and Download both use this.
 pub async fn pdf_download(
     State(pool): State<SqlitePool>,
     AuthUser(claims): AuthUser,
@@ -952,36 +966,7 @@ pub async fn pdf_download(
     let number = dto.number.clone();
     let html = render_invoice_html(&dto, &desk);
 
-    let worker = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("pdf-worker.js");
-    let mut child = tokio::process::Command::new("node")
-        .arg(&worker)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|e| crate::error::AppError::Internal(format!("spawn node: {e}")))?;
-
-    let mut stdin = child
-        .stdin
-        .take()
-        .ok_or_else(|| crate::error::AppError::Internal("no stdin".into()))?;
-    stdin
-        .write_all(html.as_bytes())
-        .await
-        .map_err(|e| crate::error::AppError::Internal(format!("write stdin: {e}")))?;
-    drop(stdin);
-
-    let output = child
-        .wait_with_output()
-        .await
-        .map_err(|e| crate::error::AppError::Internal(format!("pdf worker: {e}")))?;
-
-    if !output.status.success() {
-        let err = String::from_utf8_lossy(&output.stderr);
-        return Err(crate::error::AppError::Internal(format!(
-            "pdf-worker: {err}"
-        )));
-    }
+    let pdf = crate::pdf::render(&html).await?;
 
     let filename = format!("invoice-{number}.pdf");
     Ok((
@@ -992,38 +977,6 @@ pub async fn pdf_download(
                 format!("attachment; filename=\"{filename}\""),
             ),
         ],
-        output.stdout,
-    ))
-}
-
-/// Returns a print-ready HTML page for the invoice.
-/// Sets a permissive CSP so Google Fonts loads correctly.
-pub async fn print_html(
-    State(pool): State<SqlitePool>,
-    AuthUser(claims): AuthUser,
-    Path(id): Path<String>,
-) -> AppResult<impl IntoResponse> {
-    let inv = db::invoices::find_by_id(&pool, &id)
-        .await?
-        .ok_or(AppError::NotFound)?;
-    if claims.role != "desk" && inv.client_id.as_deref() != Some(claims.sub.as_str()) {
-        return Err(AppError::NotFound);
-    }
-    let desk = db::desk_profile::get(&pool).await?;
-    let dto = InvoiceResponse::from(inv);
-    let html = render_invoice_html(&dto, &desk);
-
-    Ok((
-        [
-            (
-                header::CONTENT_TYPE,
-                "text/html; charset=utf-8",
-            ),
-            (
-                header::CONTENT_SECURITY_POLICY,
-                "default-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; script-src 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'",
-            ),
-        ],
-        Html(html),
+        pdf,
     ))
 }

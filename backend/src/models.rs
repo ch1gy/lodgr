@@ -240,4 +240,6 @@ pub struct DeskProfile {
     pub city: String,
     pub phone: String,
     pub vat_number: String,
+    /// Multi-line payment instructions printed on invoices.
+    pub payment_details: String,
 }

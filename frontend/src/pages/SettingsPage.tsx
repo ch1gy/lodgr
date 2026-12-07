@@ -407,6 +407,7 @@ function DeskProfileSection() {
   const [city, setCity]           = useState('');
   const [phone, setPhone]         = useState('');
   const [vatNumber, setVatNumber] = useState('');
+  const [paymentDetails, setPaymentDetails] = useState('');
   const [seeded, setSeeded]       = useState(false);
   const [saved, setSaved]         = useState(false);
 
@@ -415,12 +416,13 @@ function DeskProfileSection() {
     const p = profileQ.data;
     setName(p.name); setTagline(p.tagline); setEmail(p.email);
     setWebsite(p.website); setCity(p.city); setPhone(p.phone); setVatNumber(p.vat_number);
+    setPaymentDetails(p.payment_details);
     setSeeded(true);
   }
 
   const updateM = useMutation({
     meta: { inlineError: true },
-    mutationFn: () => admin.updateDeskProfile({ name, tagline, email, website, city, phone, vat_number: vatNumber }),
+    mutationFn: () => admin.updateDeskProfile({ name, tagline, email, website, city, phone, vat_number: vatNumber, payment_details: paymentDetails }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['desk-profile'] });
       setSaved(true);
@@ -437,7 +439,7 @@ function DeskProfileSection() {
       <div className="lg-set__sec-eye">— Section 02 · Desk profile</div>
       <h2 className="lg-set__h2">Invoice <em>"From"</em> info.</h2>
       <div className="lg-set__dek">
-        This information appears in the "From" section of every printed invoice.
+        This information appears in the "From" section of every invoice, and the payment details above its notes.
         It is never shown to clients inside the app.
       </div>
 
@@ -469,6 +471,16 @@ function DeskProfileSection() {
         <div className="lg-f">
           <div className="lg-f__lbl"><span>VAT / KRA PIN</span></div>
           <input className="lg-f__inp mono" value={vatNumber} onChange={(e) => setVatNumber(e.target.value)} placeholder="e.g. P051234567X" />
+        </div>
+        <div className="lg-f" style={{ gridColumn: '1 / -1' }}>
+          <div className="lg-f__lbl"><span>Payment details</span><span className="opt lg-f__opt">Printed above the notes</span></div>
+          <textarea
+            className="lg-f__ta"
+            rows={4}
+            value={paymentDetails}
+            onChange={(e) => setPaymentDetails(e.target.value)}
+            placeholder="Bank name and account number, M-Pesa paybill, anything the client needs to pay you"
+          />
         </div>
       </div>
 

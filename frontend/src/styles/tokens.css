@@ -121,6 +121,8 @@ input, textarea, button, a, h1, h2, h3, p, span, svg {
     stroke           var(--dur-slow) var(--ease-in-out);
 }
 
+body { margin: 0; }
+
 html, body, #root {
   background: var(--cream);
   color: var(--ink);

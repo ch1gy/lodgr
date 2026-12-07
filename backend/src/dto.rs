@@ -388,6 +388,7 @@ pub struct DeskProfileResponse {
     pub city: String,
     pub phone: String,
     pub vat_number: String,
+    pub payment_details: String,
 }
 
 impl From<DeskProfile> for DeskProfileResponse {
@@ -400,6 +401,7 @@ impl From<DeskProfile> for DeskProfileResponse {
             city: p.city,
             phone: p.phone,
             vat_number: p.vat_number,
+            payment_details: p.payment_details,
         }
     }
 }

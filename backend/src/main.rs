@@ -271,6 +271,21 @@ async fn main() -> anyhow::Result<()> {
         .route_layer(from_fn(rate_limit_reports))
         .layer(Extension(report_limiter));
 
+    // A PDF render launches a headless browser, so invoice PDFs are limited too,
+    // but in their own, looser bucket: previewing and downloading a few invoices
+    // in a row is normal desk work and the report limit would reject it.
+    // pdf::render additionally caps concurrency and render time.
+    let invoice_pdf_limited = Router::new()
+        .route(
+            "/admin/invoices/:id/pdf",
+            get(routes::invoices::pdf_download),
+        )
+        .route_layer(from_fn(rate_limit_reports))
+        .layer(Extension(ReportRateLimiter(IpRateLimiter::with_rate(
+            INVOICE_PDF_PER_SEC,
+            INVOICE_PDF_BURST,
+        ))));
+
     let app = Router::new()
         // ── Health — unauthenticated ───────────────────────────────────────
         .route("/health", get(routes::health::health))
@@ -343,14 +358,6 @@ async fn main() -> anyhow::Result<()> {
                 .delete(routes::invoices::delete),
         )
         .route(
-            "/admin/invoices/:id/print",
-            get(routes::invoices::print_html),
-        )
-        .route(
-            "/admin/invoices/:id/pdf",
-            get(routes::invoices::pdf_download),
-        )
-        .route(
             "/admin/exports/:client_id/:filename",
             get(routes::admin::get_export_file),
         )
@@ -388,6 +395,7 @@ async fn main() -> anyhow::Result<()> {
         )
         // ── Reports (rate-limited) ─────────────────────────────────────────
         .merge(report_limited)
+        .merge(invoice_pdf_limited)
         // ── Static frontend ────────────────────────────────────────────────
         // In dev, Vite handles this via its proxy. In production (cargo run
         // from the backend/ dir), serve the built React app with an SPA
@@ -409,7 +417,7 @@ async fn main() -> anyhow::Result<()> {
         .layer(SetResponseHeaderLayer::if_not_present(
             HeaderName::from_static("content-security-policy"),
             HeaderValue::from_static(
-                "default-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'",
+                "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
             ),
         ))
         .layer(SetResponseHeaderLayer::if_not_present(
@@ -477,6 +485,10 @@ async fn main() -> anyhow::Result<()> {
 
     Ok(())
 }
+
+/// Invoice PDF rate limit per client address.
+const INVOICE_PDF_PER_SEC: f64 = 1.0;
+const INVOICE_PDF_BURST: u32 = 10;
 
 /// How long in-flight requests get to finish after a shutdown signal.
 const SHUTDOWN_GRACE: std::time::Duration = std::time::Duration::from_secs(10);

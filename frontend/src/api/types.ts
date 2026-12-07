@@ -221,6 +221,8 @@ export interface DeskProfile {
   city: string;
   phone: string;
   vat_number: string;
+  /** Multi-line payment instructions printed on every invoice. */
+  payment_details: string;
 }
 
 export interface MagicLinkResponse {

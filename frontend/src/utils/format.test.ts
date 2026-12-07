@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { addInterval, describeTtl, extractApiError } from './format';
+import { addInterval, describeTtl, extractApiError, localDateString } from './format';
 
 // These cases mirror backend/tests/invoices.rs::advance_recur_date_* so the form's
 // default "next date" agrees with what the scheduler will actually produce.
@@ -70,5 +70,19 @@ describe('describeTtl', () => {
   it('never reports a zero or negative lifetime', () => {
     expect(describeTtl(0)).toBe('1 minute');
     expect(describeTtl(-5)).toBe('1 minute');
+  });
+});
+
+describe('localDateString', () => {
+  it('uses the local calendar date, not the UTC one', () => {
+    // Constructed from local parts, so the expected date holds in every time
+    // zone. toISOString() would give 2025-02-28 for this instant anywhere east
+    // of UTC, which is the bug this helper exists to avoid.
+    expect(localDateString(new Date(2025, 2, 1, 0, 30))).toBe('2025-03-01');
+    expect(localDateString(new Date(2025, 11, 31, 23, 59))).toBe('2025-12-31');
+  });
+
+  it('pads single-digit months and days', () => {
+    expect(localDateString(new Date(2025, 0, 5, 12))).toBe('2025-01-05');
   });
 });

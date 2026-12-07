@@ -290,6 +290,7 @@ fn render_html_contains_vat_row_when_rate_set() {
         city: "Nairobi".into(),
         phone: "".into(),
         vat_number: "".into(),
+        payment_details: "".into(),
     };
     let inv = InvoiceResponse {
         id: "i1".into(),
@@ -347,6 +348,7 @@ fn render_html_no_vat_row_when_rate_zero() {
         city: "Nairobi".into(),
         phone: "".into(),
         vat_number: "".into(),
+        payment_details: "".into(),
     };
     let inv = InvoiceResponse {
         id: "i1".into(),
@@ -385,8 +387,10 @@ fn render_html_no_vat_row_when_rate_zero() {
     };
 
     let html = backend::routes::invoices::render_invoice_html_pub(&inv, &desk);
+    // Match the VAT row itself: a bare "VAT" could also occur by chance inside
+    // the base64 font data embedded in the page.
     assert!(
-        !html.contains("VAT"),
+        !html.contains("VAT ("),
         "HTML must not contain VAT row for 0% rate"
     );
     assert!(html.contains("10,000"), "HTML must show plain total 10000");

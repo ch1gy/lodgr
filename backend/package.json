@@ -1,0 +1,13 @@
+{
+  "name": "lodgr-pdf-worker",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "version": "0.1.0",
+  "description": "Prints the HTML the backend renders (invoices, reports) to PDF through headless Chromium. Started by the backend as a child process; see src/pdf.rs.",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "puppeteer": "24.43.1"
+  }
+}

@@ -1,14 +1,11 @@
-import { test, expect, shot, desk } from '../support/helpers';
-import type { Page } from '@playwright/test';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { test, expect, shot, keep, desk } from '../support/helpers';
+import type { Download, Page } from '@playwright/test';
 
-// backend/pdf-worker.js requires ../../Contract/node_modules/puppeteer.
-const repoDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const pdfWorkerDependencyPresent = fs.existsSync(
-  path.resolve(repoDir, '..', 'Contract', 'node_modules', 'puppeteer'),
-);
+async function readDownload(download: Download): Promise<Buffer> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of await download.createReadStream()) chunks.push(chunk as Buffer);
+  return Buffer.concat(chunks);
+}
 
 // The desk's working day, start to finish, in one browser session. The tests
 // run in order and share one signed-in page, because each flow builds on the
@@ -20,9 +17,15 @@ const pdfWorkerDependencyPresent = fs.existsSync(
 
 test.describe.serial('desk workflow', () => {
   let page: Page;
+  // Anything the production Content-Security-Policy blocks is logged to the
+  // console; the last test asserts there was none.
+  const cspViolations: string[] = [];
 
   test.beforeAll(async ({ browser, baseURL }) => {
     const context = await browser.newContext({ baseURL, viewport: { width: 1440, height: 900 } });
+    context.on('console', (message) => {
+      if (/Content Security Policy/i.test(message.text())) cspViolations.push(message.text());
+    });
     page = await context.newPage();
   });
 
@@ -170,10 +173,28 @@ test.describe.serial('desk workflow', () => {
 
     const [download] = await Promise.all([page.waitForEvent('download'), attachment.click()]);
     expect(download.suggestedFilename()).toBe('e2e-notes.txt');
-    const stream = await download.createReadStream();
-    const chunks: Buffer[] = [];
-    for await (const c of stream) chunks.push(c as Buffer);
-    expect(Buffer.concat(chunks).toString()).toBe(fileText);
+    expect((await readDownload(download)).toString()).toBe(fileText);
+  });
+
+  // ── Desk profile ───────────────────────────────────────────────────────────
+
+  test('the desk saves payment details for its invoices', async () => {
+    const details = 'Paybill 123456\nAccount: invoice number';
+    const openDeskProfile = async () => {
+      await page.getByRole('link', { name: 'Settings', exact: true }).click();
+      await page.locator('.lg-set__nav').getByRole('button', { name: /Desk profile/ }).click();
+    };
+
+    await openDeskProfile();
+    await page.getByPlaceholder(/Bank name and account number/).fill(details);
+    await page.getByRole('button', { name: /save profile/i }).click();
+    await expect(page.getByText('✓ Saved')).toBeVisible();
+
+    // Leave and come back: the value was stored, not just kept in the form.
+    await page.getByRole('link', { name: 'Tickets', exact: true }).click();
+    await openDeskProfile();
+    await expect(page.getByPlaceholder(/Bank name and account number/)).toHaveValue(details);
+    await shot(page, 'settings-payment-details');
   });
 
   // ── Invoices ───────────────────────────────────────────────────────────────
@@ -208,19 +229,32 @@ test.describe.serial('desk workflow', () => {
   });
 
   test('the invoice PDF downloads', async () => {
-    // Audit item I4 (batch 3): pdf-worker.js loads puppeteer from
-    // ../../Contract/node_modules, a folder outside this repo, so the server can
-    // only render a PDF on a machine that happens to have it. Where that folder
-    // is missing (CI, any fresh checkout) this step is an expected failure; where
-    // it exists the step must pass. Drop the condition when I4 lands.
-    test.fail(!pdfWorkerDependencyPresent, 'I4: PDF worker depends on ../../Contract');
-    test.setTimeout(60_000);
-
     const [download] = await Promise.all([
-      page.waitForEvent('download', { timeout: 20_000 }),
+      page.waitForEvent('download', { timeout: 45_000 }),
       row('INV-0001').getByRole('button', { name: /download/i }).click(),
     ]);
     expect(download.suggestedFilename()).toBe('invoice-INV-0001.pdf');
+    expect((await readDownload(download)).subarray(0, 4).toString()).toBe('%PDF');
+    await keep(download, 'invoice.pdf');
+  });
+
+  test('Preview opens the same PDF in a new tab', async () => {
+    const [popup] = await Promise.all([
+      page.waitForEvent('popup'),
+      row('INV-0001').getByRole('button', { name: /preview/i }).click(),
+    ]);
+    // A windowed browser shows the PDF in the new tab; headless Chromium has no
+    // PDF viewer and saves it from the blob: URL instead. Either way the tab
+    // must receive a PDF from the app, not an error.
+    const outcome = await Promise.any([
+      popup.waitForEvent('download', { timeout: 45_000 }),
+      popup.waitForURL(/^blob:/, { timeout: 45_000 }).then(() => null),
+    ]);
+    if (outcome) {
+      expect((await readDownload(outcome)).subarray(0, 4).toString()).toBe('%PDF');
+    }
+    await expect(page.locator('.lg-toast.is-error')).toHaveCount(0);
+    await popup.close().catch(() => {});
   });
 
   test('the desk sends the invoice, then voids it after a confirmation', async () => {
@@ -292,5 +326,24 @@ test.describe.serial('desk workflow', () => {
     await expect(page.getByText('Settings', { exact: true }).first()).toBeVisible();
     await expect(page.getByText(/Desk profile/).first()).toBeVisible();
     await shot(page, 'page-settings');
+  });
+
+  test('the desk downloads a client report as a PDF', async () => {
+    await page.getByRole('link', { name: 'Reports', exact: true }).click();
+    await page.getByPlaceholder('Search by name or email…').fill('E2E Test');
+    await page.getByRole('button', { name: new RegExp(clientName) }).click();
+    await shot(page, 'report-form');
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download', { timeout: 45_000 }),
+      page.getByRole('button', { name: /download pdf/i }).click(),
+    ]);
+    expect(download.suggestedFilename()).toMatch(/^lodgr-report-.*\.pdf$/);
+    expect((await readDownload(download)).subarray(0, 4).toString()).toBe('%PDF');
+    await keep(download, 'report.pdf');
+  });
+
+  test('nothing was blocked by the Content-Security-Policy', async () => {
+    expect(cspViolations).toEqual([]);
   });
 });

@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Download, type Page } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -21,6 +21,11 @@ export async function shot(page: Page, name: string): Promise<void> {
   step += 1;
   const file = `${String(step).padStart(2, '0')}-${name}.png`;
   await page.screenshot({ path: path.join(resultsDir, 'screenshots', file), fullPage: true });
+}
+
+/** Keeps a downloaded file next to the screenshots, so a reviewer can open it. */
+export async function keep(download: Download, name: string): Promise<void> {
+  await download.saveAs(path.join(resultsDir, name));
 }
 
 export const desk = {

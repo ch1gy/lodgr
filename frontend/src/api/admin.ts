@@ -112,11 +112,6 @@ export const admin = {
     return api.delete(`/admin/invoices/${id}`).then(() => undefined);
   },
 
-  /** Returns the URL to open in a new tab for print/PDF. */
-  invoicePrintUrl(id: string): string {
-    return `/admin/invoices/${id}/print`;
-  },
-
   getDeskProfile(): Promise<DeskProfile> {
     return api.get<DeskProfile>('/admin/desk-profile').then((r) => r.data);
   },

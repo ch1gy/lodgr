@@ -27,7 +27,8 @@ findings are tracked in PLANNED.md.
 | uuid 1 | Record IDs |
 | tower-http 0.5 | Static file serving + security headers |
 | lettre 0.11 | SMTP email (optional) |
-| printpdf 0.7 | Monthly PDF reports |
+| pulldown-cmark + ammonia | Ticket Markdown to sanitised HTML for reports |
+| Node + puppeteer (`backend/package.json`) | Prints invoices and reports to PDF with headless Chromium |
 | tracing + tracing-subscriber | Structured logging |
 | tracing-appender 0.2 | Daily log rotation, 30-day retention |
 | zeroize 1 | In-memory zeroing of secrets (`jwt_secret`, `smtp_password`, `ENCRYPTION_PASSPHRASE`) on drop |
@@ -120,8 +121,12 @@ ticket_support/
 ├── PLANNED.md                upcoming features and design notes
 ├── backend/
 │   ├── migrations/           SQL migrations, run automatically on startup
+│   ├── assets/fonts/         fonts embedded into invoice and report PDFs (SIL OFL)
+│   ├── pdf-worker.js         HTML to PDF with headless Chromium (see package.json)
 │   └── src/
 │       ├── main.rs           startup, router, log rotation
+│       ├── pdf.rs            runs the PDF worker (limits, timeout)
+│       ├── markdown.rs       ticket Markdown to sanitised HTML
 │       ├── auth.rs           login / refresh / logout / change-password handlers
 │       ├── config.rs         env var loading + startup validation
 │       ├── crypto.rs         AES-256-GCM + Argon2id (only file that touches raw crypto)
@@ -231,6 +236,30 @@ backend at `:3000` — no CORS configuration needed in development.
 
 For production, build with `npm run build` and serve `frontend/dist/` from the same
 origin as the backend (already handled if you point `ServeDir` at the dist folder).
+
+### 4. Set up PDF generation (invoices and reports)
+
+The backend renders each invoice or report to HTML and a small Node script,
+`backend/pdf-worker.js`, prints it to PDF with headless Chromium. Install it
+once (Node 18 or later):
+
+```bash
+cd backend
+npm ci        # also downloads Chromium, a few hundred MB
+```
+
+Without this step everything else works, but PDF preview, download and reports
+fail with an error. The page is printed with JavaScript off and no network
+access: fonts are embedded in the HTML, so nothing is fetched. At most two PDFs
+are rendered at once.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `PDF_WORKER_PATH` | `backend/pdf-worker.js` in the checkout the server was built from | Where the worker script is, if the source tree is elsewhere |
+| `NODE_BIN` | `node` | Node executable |
+| `PDF_NO_SANDBOX` | unset | `1` runs Chromium without its sandbox. Needed in most containers and some CI images; leave unset otherwise |
+| `PDF_TIMEOUT_SECS` | `30` | A render that takes longer is stopped |
+| `PUPPETEER_EXECUTABLE_PATH` | the Chromium puppeteer downloaded | Use a different Chromium |
 
 ### Stopping the server and backing up
 
@@ -375,7 +404,7 @@ Every response carries:
 |---|---|
 | `X-Frame-Options` | `DENY` |
 | `X-Content-Type-Options` | `nosniff` |
-| `Content-Security-Policy` | `default-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'` |
+| `Content-Security-Policy` | `default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` |
 | `Strict-Transport-Security` | `max-age=63072000; includeSubDomains` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 | `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` |
@@ -637,14 +666,19 @@ curl -X POST http://localhost:3000/tickets/TICKET_ID/notes \
 
 ### Reports *(desk only)*
 
-Rate-limited to 1 request per 5 seconds per IP (PDF generation is CPU-intensive).
+Rate-limited to 1 request per 5 seconds per IP, with a burst of 3 (PDF
+generation is CPU-intensive). Invoice PDFs
+(`GET /admin/invoices/:id/pdf`) have their own limit of 1 per second, burst 10.
 
-**Monthly PDF report**
+**PDF report for a date range**
 ```bash
-curl http://localhost:3000/reports/monthly/CLIENT_ID/2026/05 \
+curl "http://localhost:3000/reports/range/CLIENT_ID?from=2026-05-01&to=2026-05-31&tz_offset_minutes=180" \
   -H 'Authorization: Bearer TOKEN' \
   -o report-may-2026.pdf
 ```
+
+`tz_offset_minutes` is optional (default 0): how far east of UTC you are, so the
+range means your calendar dates (180 for Nairobi).
 
 ---
 

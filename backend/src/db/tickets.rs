@@ -290,6 +290,20 @@ pub async fn has_recent_security_lockout_ticket(
     Ok(row.0 > 0)
 }
 
+/// Tickets for a client's report: soft-deleted tickets are left out, and each
+/// carries its sub-client's name. (`list_all_for_client` keeps deleted tickets
+/// because an export must be complete.)
+pub async fn list_for_report(pool: &SqlitePool, client_id: &str) -> AppResult<Vec<Ticket>> {
+    Ok(sqlx::query_as::<_, Ticket>(sqlx::AssertSqlSafe(format!(
+        "SELECT {TICKET_COLS_J} {TICKET_JOIN}
+         WHERE t.client_id = ? AND t.deleted_at IS NULL
+         ORDER BY t.created_at DESC"
+    )))
+    .bind(client_id)
+    .fetch_all(pool)
+    .await?)
+}
+
 /// Fetch all tickets for a client, including deleted — used for export.
 pub async fn list_all_for_client(pool: &SqlitePool, client_id: &str) -> AppResult<Vec<Ticket>> {
     Ok(sqlx::query_as::<_, Ticket>(sqlx::AssertSqlSafe(format!(

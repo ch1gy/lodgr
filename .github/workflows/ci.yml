@@ -106,9 +106,17 @@ jobs:
         run: npx playwright install --with-deps chromium
         working-directory: e2e
 
+      # puppeteer, which prints the invoice and report PDFs, and its Chromium.
+      - name: Install PDF worker dependencies
+        run: npm ci
+        working-directory: backend
+
       - name: Run end-to-end tests
         run: npx playwright test
         working-directory: e2e
+        env:
+          # The runner image does not allow Chromium's sandbox to start.
+          PDF_NO_SANDBOX: "1"
 
       - name: Upload screenshots, traces and report
         if: always()

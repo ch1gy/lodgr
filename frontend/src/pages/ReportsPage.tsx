@@ -3,23 +3,19 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Masthead } from '../components/Masthead';
 import { admin } from '../api/admin';
 import { api } from '../api/client';
-import { downloadBlob, extractApiError } from '../utils/format';
+import { downloadBlob, extractApiError, localDateString, tzOffsetMinutes } from '../utils/format';
 import type { Client } from '../api/types';
 import '../styles/v2.css';
-
-function toDateString(d: Date): string {
-  return d.toISOString().slice(0, 10);
-}
 
 export function ReportsPage() {
   const now = new Date();
   const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  const today = toDateString(now);
+  const today = localDateString(now);
 
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [clientSearch, setClientSearch]     = useState('');
   const [pickerOpen, setPickerOpen]         = useState(false);
-  const [from, setFrom] = useState(toDateString(firstOfMonth));
+  const [from, setFrom] = useState(localDateString(firstOfMonth));
   const [to, setTo]     = useState(today);
 
   const pickerRef = useRef<HTMLDivElement>(null);
@@ -58,7 +54,9 @@ export function ReportsPage() {
     mutationFn: () => {
       if (!selectedClient) throw new Error('No client selected');
       return api
-        .get<Blob>(`/reports/range/${selectedClient.id}?from=${from}&to=${to}`, { responseType: 'blob' })
+        .get<Blob>(`/reports/range/${selectedClient.id}?from=${from}&to=${to}&tz_offset_minutes=${tzOffsetMinutes()}`,
+          { responseType: 'blob' },
+        )
         .then((r) => r.data);
     },
     onSuccess: (blob) => {

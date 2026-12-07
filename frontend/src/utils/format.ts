@@ -37,6 +37,22 @@ export function daysUntil(dueDate: string | null): number | null {
 }
 
 /**
+ * `YYYY-MM-DD` for the calendar date the user is looking at: built from the
+ * local date parts. `toISOString()` converts to UTC first, so east of UTC it
+ * gives the previous day for anything before the local offset after midnight
+ * (a default "from" date of the last day of the previous month, for instance).
+ */
+export function localDateString(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** Minutes east of UTC of the browser's time zone (180 for Nairobi). */
+export function tzOffsetMinutes(d: Date = new Date()): number {
+  return -d.getTimezoneOffset();
+}
+
+/**
  * Add one recurrence interval to a YYYY-MM-DD date, clamping to the end of the
  * target month. Mirrors the backend's advance_recur_date. Returns '' for input
  * that is not a date.

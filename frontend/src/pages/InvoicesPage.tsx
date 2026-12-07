@@ -4,7 +4,7 @@ import { Masthead } from '../components/Masthead';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { admin } from '../api/admin';
 import { api } from '../api/client';
-import { addInterval, downloadBlob, extractApiError } from '../utils/format';
+import { addInterval, downloadBlob, extractApiError, localDateString } from '../utils/format';
 import { emitToast } from '../utils/toastBus';
 import { useAuth } from '../auth/AuthContext';
 import type {
@@ -204,8 +204,8 @@ interface CreateModalProps {
 
 function CreateInvoiceModal({ clients, onClose }: CreateModalProps) {
   const qc = useQueryClient();
-  const today = new Date().toISOString().slice(0, 10);
-  const twoWeeks = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+  const today = localDateString(new Date());
+  const twoWeeks = localDateString(new Date(Date.now() + 14 * 86400000));
 
   const [clientSearch, setClientSearch] = useState('');
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
@@ -979,15 +979,27 @@ export function InvoicesPage() {
   const voidTarget = invoices.find((i) => i.id === confirmVoidId);
 
   async function handlePreview(id: string) {
+    // Same bytes as Download. The window must be opened synchronously, inside
+    // the click, or the popup blocker stops it; it is pointed at the PDF once
+    // the PDF has been fetched.
+    const win = window.open('', '_blank');
     try {
-      const html = await api
-        .get<string>(`/admin/invoices/${id}/print`, { responseType: 'text' })
+      const pdf = await api
+        .get<Blob>(`/admin/invoices/${id}/pdf`, { responseType: 'blob' })
         .then((r) => r.data);
-      const blob = new Blob([html], { type: 'text/html' });
-      const url = URL.createObjectURL(blob);
-      const win = window.open(url, '_blank');
-      if (win) win.addEventListener('load', () => URL.revokeObjectURL(url), { once: true });
+      const url = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
+      if (win) {
+        win.location.href = url;
+        // Give the new tab time to load it before the URL is released.
+        window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      } else {
+        // The browser refused the window anyway: save the file instead.
+        URL.revokeObjectURL(url);
+        const inv = invoices.find((i) => i.id === id);
+        downloadBlob(pdf, `invoice-${inv?.number ?? id.slice(0, 8)}.pdf`);
+      }
     } catch (e) {
+      win?.close();
       emitToast({ kind: 'error', text: extractApiError(e, 'Could not open the invoice preview') });
     }
   }

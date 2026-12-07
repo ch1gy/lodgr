@@ -73,6 +73,10 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
     }
     run('npm run build', path.join(repoDir, 'frontend'));
     run('cargo build -p backend', repoDir);
+    // puppeteer, which prints the PDFs, with its Chromium (a few hundred MB, once).
+    if (!fs.existsSync(path.join(repoDir, 'backend', 'node_modules', 'puppeteer'))) {
+      run('npm ci', path.join(repoDir, 'backend'));
+    }
   }
 
   const bin = path.join(repoDir, 'target', 'debug', process.platform === 'win32' ? 'backend.exe' : 'backend');

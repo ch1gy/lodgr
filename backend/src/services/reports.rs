@@ -1,25 +1,42 @@
-use std::process::Stdio;
-
+use chrono::{DateTime, Duration, NaiveDate, Utc};
 use sqlx::SqlitePool;
-use tokio::io::AsyncWriteExt;
 
 use crate::{
     crypto::{self, EncryptionKey},
     db,
     error::{AppError, AppResult},
-    models::Ticket,
+    markdown::render_markdown,
+    models::{DeskProfile, Ticket},
 };
 
 pub struct MonthlyReport {
     pub pdf_bytes: Vec<u8>,
 }
 
+/// Offsets beyond this are not real time zones.
+const MAX_TZ_OFFSET_MINUTES: i32 = 14 * 60;
+
+/// The calendar date of an RFC-3339 timestamp as seen `offset_minutes` east of
+/// UTC. A ticket opened at 23:30 UTC on the 31st is on the 1st for someone in
+/// Nairobi (+180), and a report range means the dates they see.
+pub fn local_date(timestamp: &str, offset_minutes: i32) -> Option<NaiveDate> {
+    let offset = Duration::minutes(i64::from(
+        offset_minutes.clamp(-MAX_TZ_OFFSET_MINUTES, MAX_TZ_OFFSET_MINUTES),
+    ));
+    DateTime::parse_from_rfc3339(timestamp)
+        .ok()
+        .map(|d| (d.with_timezone(&Utc) + offset).date_naive())
+}
+
+/// `from` and `to` are inclusive calendar dates in the viewer's time zone
+/// (`tz_offset_minutes` east of UTC).
 pub async fn range_report(
     pool: &SqlitePool,
     enc_key: &EncryptionKey,
     client_id: &str,
-    from: &str,
-    to: &str,
+    from: NaiveDate,
+    to: NaiveDate,
+    tz_offset_minutes: i32,
 ) -> AppResult<MonthlyReport> {
     let user = db::users::find_by_id(pool, client_id)
         .await?
@@ -35,51 +52,34 @@ pub async fn range_report(
             String::from("(email unavailable)")
         });
 
-    let all_tickets = db::tickets::list_all_for_client(pool, client_id).await?;
-    // created_at is stored as RFC-3339; compare the first 10 chars (YYYY-MM-DD)
-    let tickets: Vec<_> = all_tickets
+    let tickets: Vec<_> = db::tickets::list_for_report(pool, client_id)
+        .await?
         .into_iter()
         .filter(|t| {
-            let d = t.created_at.get(..10).unwrap_or(&t.created_at);
-            d >= from && d <= to
+            local_date(&t.created_at, tz_offset_minutes).is_some_and(|d| d >= from && d <= to)
         })
         .collect();
 
-    let period = format!("{} – {}", from, to);
-    let html = render_report_html(&user.name, &client_email, &period, &tickets);
+    let desk = db::desk_profile::get(pool).await?;
+    let period = format!("{from} – {to}");
+    let html = render_report_html(
+        &user.name,
+        &client_email,
+        &period,
+        &tickets,
+        &desk,
+        tz_offset_minutes,
+    );
 
-    let worker = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("pdf-worker.js");
-    let mut child = tokio::process::Command::new("node")
-        .arg(&worker)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|e| AppError::Internal(format!("spawn node: {e}")))?;
+    let pdf_bytes = crate::pdf::render(&html).await?;
+    Ok(MonthlyReport { pdf_bytes })
+}
 
-    let mut stdin = child
-        .stdin
-        .take()
-        .ok_or_else(|| AppError::Internal("no stdin".into()))?;
-    stdin
-        .write_all(html.as_bytes())
-        .await
-        .map_err(|e| AppError::Internal(format!("write stdin: {e}")))?;
-    drop(stdin);
-
-    let output = child
-        .wait_with_output()
-        .await
-        .map_err(|e| AppError::Internal(format!("pdf worker: {e}")))?;
-
-    if !output.status.success() {
-        let err = String::from_utf8_lossy(&output.stderr);
-        return Err(AppError::Internal(format!("pdf-worker: {err}")));
-    }
-
-    Ok(MonthlyReport {
-        pdf_bytes: output.stdout,
-    })
+/// `YYYY-MM-DD` of a stored timestamp in the viewer's time zone.
+fn display_date(timestamp: &str, tz_offset_minutes: i32) -> String {
+    local_date(timestamp, tz_offset_minutes)
+        .map(|d| d.format("%Y-%m-%d").to_string())
+        .unwrap_or_else(|| timestamp.get(..10).unwrap_or(timestamp).to_owned())
 }
 
 fn html_esc(s: &str) -> String {
@@ -89,11 +89,13 @@ fn html_esc(s: &str) -> String {
         .replace('"', "&quot;")
 }
 
-fn render_report_html(
+pub fn render_report_html(
     client_name: &str,
     client_email: &str,
     period: &str,
     tickets: &[Ticket],
+    desk: &DeskProfile,
+    tz_offset_minutes: i32,
 ) -> String {
     let total = tickets.len();
     let generated = chrono::Utc::now().format("%Y-%m-%d").to_string();
@@ -121,7 +123,7 @@ fn render_report_html(
     let ticket_rows: String = tickets
         .iter()
         .map(|t| {
-            let date = t.created_at.get(..10).unwrap_or(&t.created_at);
+            let date = display_date(&t.created_at, tz_offset_minutes);
             format!(
                 "<div class=\"rp__ticket\">\
                     <div class=\"rp__ticket-head\">\
@@ -140,7 +142,7 @@ fn render_report_html(
                 priority = html_esc(&t.priority),
                 ttype = html_esc(&t.ticket_type),
                 id = html_esc(t.id.get(..8).unwrap_or(&t.id)),
-                date = html_esc(date),
+                date = html_esc(&date),
             )
         })
         .collect();
@@ -150,9 +152,11 @@ fn render_report_html(
         .iter()
         .enumerate()
         .map(|(i, t)| {
-            let date = t.created_at.get(..10).unwrap_or(&t.created_at);
-            let title_short = if t.title.len() > 60 {
-                format!("{}…", html_esc(&t.title[..60]))
+            let date = display_date(&t.created_at, tz_offset_minutes);
+            // Count characters, not bytes: slicing at byte 60 panics inside a
+            // multi-byte character (é, ü, emoji, curly quotes).
+            let title_short = if t.title.chars().count() > 60 {
+                format!("{}…", html_esc(&t.title.chars().take(60).collect::<String>()))
             } else {
                 html_esc(&t.title)
             };
@@ -163,14 +167,14 @@ fn render_report_html(
                     html_esc(s)
                 ))
                 .unwrap_or_default();
-            let desc = html_esc(&t.description);
+            let desc = render_markdown(&t.description);
             format!(
                 "<div class=\"rp__detail-page\">\
                     <table style=\"width:100%;border-collapse:collapse\">\
                       <thead style=\"display:table-header-group\">\
                         <tr><td style=\"padding:0\">\
                           <div class=\"rp__det-mast\">\
-                            <span class=\"word\">Lodgr.</span>\
+                            <span class=\"word\">{brand}</span>\
                             <span class=\"rp__det-pg\">{num:02} / {total:02}</span>\
                           </div>\
                           <div class=\"rp__det-cont\">\
@@ -202,12 +206,13 @@ fn render_report_html(
                       </tbody>\
                     </table>\
                 </div>",
+                brand = html_esc(&desk.name),
                 num = i + 1,
                 total = tickets.len(),
                 status_cls = html_esc(t.status.as_str()),
                 status = html_esc(&t.status.to_uppercase()),
                 id = html_esc(t.id.get(..8).unwrap_or(&t.id)),
-                date = html_esc(date),
+                date = html_esc(&date),
                 title = html_esc(&t.title),
                 title_short = title_short,
                 priority = html_esc(&t.priority),
@@ -229,10 +234,8 @@ fn render_report_html(
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:ital,wght@0,400;0,500;0,600;1,400&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
-<script src="https://cdn.jsdelivr.net/npm/marked@9/marked.min.js"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:"/>
+<style>{font_css}</style>
 <style>
 *,*::before,*::after{{box-sizing:border-box;margin:0;padding:0}}
 :root{{
@@ -258,7 +261,7 @@ html,body{{background:var(--paper);padding:0;margin:0;height:100%;font-family:va
 .rp__refLabel{{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--mid)}}
 .rp__refVal{{font-family:var(--display);font-style:italic;font-size:20px;line-height:1;color:var(--ink);margin-top:4px}}
 .rp__stamp{{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--red);text-transform:uppercase;border:1px solid var(--red);padding:5px 9px;transform:rotate(-3deg);line-height:1}}
-.rp__title{{font-family:var(--display);font-size:64px;line-height:.95;letter-spacing:-0.02em;margin:28px 0 6px;font-weight:400}}
+.rp__title{{font-family:var(--display);font-size:64px;line-height:.95;letter-spacing:-0.02em;margin:28px 0 14px;font-weight:400}}
 .rp__title em{{color:var(--red);font-style:italic}}
 .rp__strap{{font-family:var(--mono);font-size:11px;color:var(--mid);letter-spacing:.14em;text-transform:uppercase}}
 .rp__meta{{display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px;margin-top:36px;padding:22px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}}
@@ -360,7 +363,7 @@ html,body{{background:var(--paper);padding:0;margin:0;height:100%;font-family:va
 <body>
 <article class="rp">
   <header class="rp__mast">
-    <span class="word">Lodgr.</span>
+    <span class="word">{brand}</span>
     <span class="period">{period}</span>
   </header>
   <section class="rp__body">
@@ -371,8 +374,8 @@ html,body{{background:var(--paper);padding:0;margin:0;height:100%;font-family:va
       </div>
       <div class="rp__stamp">Generated · {generated}</div>
     </div>
-    <h1 class="rp__title">A month <em>on paper.</em></h1>
-    <div class="rp__strap">Monthly report · {period}</div>
+    <h1 class="rp__title">A period <em>on paper.</em></h1>
+    <div class="rp__strap">Support report · {period}</div>
     <div class="rp__meta">
       <div>
         <div class="rp__metaLabel">Client</div>
@@ -410,23 +413,25 @@ html,body{{background:var(--paper);padding:0;margin:0;height:100%;font-family:va
     </div>
   </section>
   <footer class="rp__colo">
-    <span class="vol">Monthly Support Report · {period}</span>
+    <span class="vol">Support report · {period}</span>
     <span class="right">
-      <span>{client_name_esc}</span><span class="sep">·</span>
-      <span>lodgr.app</span>
+      <span>{client_name_esc}</span>{website_part}
     </span>
   </footer>
 </article>
 {detail_pages}
-<script>
-  if (typeof marked !== 'undefined') {{
-    document.querySelectorAll('.rp__det-desc').forEach(function(el) {{
-      el.innerHTML = marked.parse(el.textContent || '');
-    }});
-  }}
-</script>
 </body>
 </html>"#,
+        font_css = crate::pdf::font_face_css(),
+        brand = html_esc(&desk.name),
+        website_part = if desk.website.trim().is_empty() {
+            String::new()
+        } else {
+            format!(
+                "<span class=\"sep\">·</span><span>{}</span>",
+                html_esc(&desk.website)
+            )
+        },
         period = html_esc(period),
         client_name_esc = html_esc(client_name),
         client_email_esc = html_esc(client_email),

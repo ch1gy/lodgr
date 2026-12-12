@@ -1,4 +1,4 @@
-import { test, expect, shot, keep, desk } from '../support/helpers';
+import { test, expect, shot, keep, desk, withinMs } from '../support/helpers';
 import type { Download, Page } from '@playwright/test';
 
 async function readDownload(download: Download): Promise<Buffer> {
@@ -178,23 +178,108 @@ test.describe.serial('desk workflow', () => {
 
   // ── Desk profile ───────────────────────────────────────────────────────────
 
+  const paymentDetails = 'Paybill 123456\nAccount: invoice number';
+  const updatedDetails = 'Paybill 654321\nAccount: client name';
+  const paymentDetailsField = () => page.getByPlaceholder(/Bank name and account number/);
+  const saveProfileButton = () => page.getByRole('button', { name: /save profile/i });
+  const deskProfileTab = () => page.locator('.lg-set__nav').getByRole('button', { name: /Desk profile/ });
+  const deskProfileUrl = '**/admin/desk-profile';
+
   test('the desk saves payment details for its invoices', async () => {
-    const details = 'Paybill 123456\nAccount: invoice number';
     const openDeskProfile = async () => {
       await page.getByRole('link', { name: 'Settings', exact: true }).click();
-      await page.locator('.lg-set__nav').getByRole('button', { name: /Desk profile/ }).click();
+      await deskProfileTab().click();
     };
 
     await openDeskProfile();
-    await page.getByPlaceholder(/Bank name and account number/).fill(details);
-    await page.getByRole('button', { name: /save profile/i }).click();
+    await paymentDetailsField().fill(paymentDetails);
+    await saveProfileButton().click();
     await expect(page.getByText('✓ Saved')).toBeVisible();
 
     // Leave and come back: the value was stored, not just kept in the form.
     await page.getByRole('link', { name: 'Tickets', exact: true }).click();
     await openDeskProfile();
-    await expect(page.getByPlaceholder(/Bank name and account number/)).toHaveValue(details);
+    await expect(paymentDetailsField()).toHaveValue(paymentDetails);
     await shot(page, 'settings-payment-details');
+  });
+
+  test('a saved desk profile survives leaving and coming back while the refetch is slow', async () => {
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await page.getByRole('link', { name: 'Tickets', exact: true }).click();
+    await page.getByRole('link', { name: 'Settings', exact: true }).click();
+    await deskProfileTab().click();
+    await expect(paymentDetailsField()).toHaveValue(paymentDetails);
+
+    await page.route(deskProfileUrl, async (route) => {
+      if (route.request().method() !== 'GET') return route.fallback();
+      await released;
+      await route.fallback();
+    });
+    try {
+      await paymentDetailsField().fill(updatedDetails);
+      await saveProfileButton().click();
+      await expect(page.getByText('✓ Saved')).toBeVisible();
+
+      await page.getByRole('link', { name: 'Tickets', exact: true }).click();
+      await page.getByRole('link', { name: 'Settings', exact: true }).click();
+      await deskProfileTab().click();
+      await expect(paymentDetailsField()).toHaveValue(updatedDetails);
+    } finally {
+      release();
+      await page.unroute(deskProfileUrl);
+    }
+  });
+
+  test('the desk profile cannot be saved before it has loaded', async () => {
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    let requested = () => {};
+    const getSeen = new Promise<void>((resolve) => (requested = resolve));
+    await page.route(deskProfileUrl, async (route) => {
+      if (route.request().method() !== 'GET') return route.fallback();
+      requested();
+      await released;
+      await route.fallback();
+    });
+    try {
+      await page.goto('/settings');
+      await deskProfileTab().click();
+      await withinMs(getSeen, 10_000, 'the desk-profile GET');
+      await expect(page.getByRole('heading', { name: /Invoice "From" info/ })).toBeVisible();
+      await expect(saveProfileButton()).toHaveCount(0);
+      await expect(page.getByRole('status').filter({ hasText: '— Loading the desk profile —' })).toBeVisible();
+      await shot(page, 'settings-desk-profile-loading');
+
+      release();
+      await expect(paymentDetailsField()).toHaveValue(updatedDetails);
+      await expect(saveProfileButton()).toBeEnabled();
+    } finally {
+      release();
+      await page.unroute(deskProfileUrl);
+    }
+  });
+
+  test('a desk profile that fails to load shows an error and cannot be saved', async () => {
+    await page.route(deskProfileUrl, (route) =>
+      route.request().method() === 'GET'
+        ? route.fulfill({ status: 500, json: { error: 'internal server error' } })
+        : route.fallback(),
+    );
+    try {
+      await page.goto('/settings');
+      await deskProfileTab().click();
+      await expect(page.locator('.lg-set__body').getByRole('alert')).toHaveText(/Couldn't load the desk profile/);
+      await expect(saveProfileButton()).toHaveCount(0);
+      await expect(paymentDetailsField()).toHaveCount(0);
+      await shot(page, 'settings-desk-profile-load-failed');
+    } finally {
+      await page.unroute(deskProfileUrl);
+    }
+
+    await page.getByRole('button', { name: /try again/i }).click();
+    await expect(paymentDetailsField()).toHaveValue(updatedDetails);
+    await expect(saveProfileButton()).toBeEnabled();
   });
 
   // ── Invoices ───────────────────────────────────────────────────────────────
@@ -203,13 +288,16 @@ test.describe.serial('desk workflow', () => {
   // A row's expanded details are its next sibling; several rows can be open at once.
   const details = (number: string) => row(number).locator('xpath=..').locator('.lg-inv-exp');
 
-  async function createInvoice(opts: { recurring?: boolean }): Promise<void> {
+  async function createInvoice(opts: { recurring?: boolean; vatPercent?: string }): Promise<void> {
     await page.getByRole('button', { name: /\+ new invoice/i }).click();
     const modal = page.getByRole('dialog', { name: 'New invoice' });
+    const vat = modal.locator('input[type="number"][step="0.1"]');
+    await expect(vat).toHaveValue('0');
     await modal.getByPlaceholder('Search by name…').fill('E2E Test');
     await modal.getByRole('button', { name: new RegExp(clientName) }).first().click();
     await modal.getByPlaceholder('Item name').fill('E2E consulting');
     await modal.locator('input[type="number"][min="0"][step="1"]').fill('12000');
+    if (opts.vatPercent) await vat.fill(opts.vatPercent);
     if (opts.recurring) {
       await modal.getByRole('button', { name: 'Recurring invoice' }).click();
       // The next date defaults to the issued date plus the interval.
@@ -223,8 +311,9 @@ test.describe.serial('desk workflow', () => {
   test('the desk creates an invoice', async () => {
     await page.getByRole('link', { name: 'Invoices', exact: true }).click();
     await expect(page).toHaveURL(/\/invoices$/);
-    await createInvoice({});
+    await createInvoice({ vatPercent: '16' });
     await expect(row('INV-0001')).toContainText('Draft');
+    await expect(row('INV-0001').locator('.lg-inv-c-amount')).toHaveText('KES 13,920');
     await shot(page, 'invoices-after-create');
   });
 
@@ -282,6 +371,7 @@ test.describe.serial('desk workflow', () => {
   test('the desk sets and then stops recurrence on a sent invoice', async () => {
     await createInvoice({ recurring: true });
     await expect(row('INV-0002')).toBeVisible();
+    await expect(row('INV-0002').locator('.lg-inv-c-amount')).toHaveText('KES 12,000');
     await row('INV-0002').click(); // expand
     await details('INV-0002').getByRole('button', { name: 'Sent', exact: true }).click();
     await expect(row('INV-0002').locator('.lg-inv-c-status')).toHaveText('Sent');

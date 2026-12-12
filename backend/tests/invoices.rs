@@ -936,6 +936,16 @@ async fn route_create_auto_number_follows_the_highest_existing() {
 }
 
 #[tokio::test]
+async fn route_create_without_a_tax_rate_starts_at_zero_vat() {
+    let (pool, _dir) = common::setup_test_db().await;
+    let (client_id, _, _) = common::create_test_client(&pool).await;
+
+    let id = new_draft(&pool, &client_id, json!({})).await;
+
+    assert_eq!(fetch(&pool, &id).await.tax_rate, 0.0);
+}
+
+#[tokio::test]
 async fn route_update_number_collision_is_409() {
     let (pool, _dir) = common::setup_test_db().await;
     let (client_id, _, _) = common::create_test_client(&pool).await;

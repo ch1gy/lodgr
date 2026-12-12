@@ -10,7 +10,7 @@
 
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { SessionResponse } from '../api/types';
+import type { DeskProfile, SessionResponse } from '../api/types';
 import { Masthead } from '../components/Masthead';
 import { PasswordGenerator } from '../components/PasswordGenerator';
 import { useAuth } from '../auth/AuthContext';
@@ -394,36 +394,53 @@ function ProfileSection() {
 
 // ── Desk profile section ─────────────────────────────────────────────────────
 function DeskProfileSection() {
-  const qc = useQueryClient();
   const profileQ = useQuery({
     queryKey: ['desk-profile'],
     queryFn: () => admin.getDeskProfile(),
   });
 
-  const [name, setName]           = useState('');
-  const [tagline, setTagline]     = useState('');
-  const [email, setEmail]         = useState('');
-  const [website, setWebsite]     = useState('');
-  const [city, setCity]           = useState('');
-  const [phone, setPhone]         = useState('');
-  const [vatNumber, setVatNumber] = useState('');
-  const [paymentDetails, setPaymentDetails] = useState('');
-  const [seeded, setSeeded]       = useState(false);
-  const [saved, setSaved]         = useState(false);
+  return (
+    <>
+      <div className="lg-set__sec-eye">— Section 02 · Desk profile</div>
+      <h2 className="lg-set__h2">Invoice <em>"From"</em> info.</h2>
+      <div className="lg-set__dek">
+        This information appears in the "From" section of every invoice, and the payment details above its notes.
+        It is never shown to clients inside the app.
+      </div>
 
-  // Seed form once data loads.
-  if (profileQ.data && !seeded) {
-    const p = profileQ.data;
-    setName(p.name); setTagline(p.tagline); setEmail(p.email);
-    setWebsite(p.website); setCity(p.city); setPhone(p.phone); setVatNumber(p.vat_number);
-    setPaymentDetails(p.payment_details);
-    setSeeded(true);
-  }
+      {profileQ.data ? (
+        <DeskProfileForm stored={profileQ.data} />
+      ) : profileQ.isError ? (
+        <>
+          <div className="lg-f__err" role="alert">Couldn't load the desk profile.</div>
+          <button type="button" className="lg-bt lg-bt--ghost" style={{ marginTop: 16 }} onClick={() => profileQ.refetch()}>
+            Try again <span className="arr">→</span>
+          </button>
+        </>
+      ) : (
+        <div className="lg-f__hint" role="status">— Loading the desk profile —</div>
+      )}
+    </>
+  );
+}
+
+function DeskProfileForm({ stored }: { stored: DeskProfile }) {
+  const qc = useQueryClient();
+  const [name, setName]           = useState(stored.name);
+  const [tagline, setTagline]     = useState(stored.tagline);
+  const [email, setEmail]         = useState(stored.email);
+  const [website, setWebsite]     = useState(stored.website);
+  const [city, setCity]           = useState(stored.city);
+  const [phone, setPhone]         = useState(stored.phone);
+  const [vatNumber, setVatNumber] = useState(stored.vat_number);
+  const [paymentDetails, setPaymentDetails] = useState(stored.payment_details);
+  const [saved, setSaved]         = useState(false);
 
   const updateM = useMutation({
     meta: { inlineError: true },
     mutationFn: () => admin.updateDeskProfile({ name, tagline, email, website, city, phone, vat_number: vatNumber, payment_details: paymentDetails }),
-    onSuccess: () => {
+    onSuccess: (updated) => {
+      qc.setQueryData(['desk-profile'], updated);
       void qc.invalidateQueries({ queryKey: ['desk-profile'] });
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
@@ -436,13 +453,6 @@ function DeskProfileSection() {
 
   return (
     <>
-      <div className="lg-set__sec-eye">— Section 02 · Desk profile</div>
-      <h2 className="lg-set__h2">Invoice <em>"From"</em> info.</h2>
-      <div className="lg-set__dek">
-        This information appears in the "From" section of every invoice, and the payment details above its notes.
-        It is never shown to clients inside the app.
-      </div>
-
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '22px 32px', maxWidth: 640, marginTop: 8 }}>
         <div className="lg-f" style={{ gridColumn: '1 / -1' }}>
           <div className="lg-f__lbl"><span>Display name</span></div>

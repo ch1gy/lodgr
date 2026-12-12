@@ -231,7 +231,7 @@ function CreateInvoiceModal({ clients, onClose }: CreateModalProps) {
   // null = untouched: follows issued date + interval until the desk picks a date.
   const [nextRecurDate, setNextRecurDate] = useState<string | null>(null);
   const effectiveNextRecurDate = nextRecurDate ?? addInterval(issuedDate, recurInterval);
-  const [taxRate, setTaxRate] = useState(16);
+  const [taxRate, setTaxRate] = useState(0);
   const [items, setItems] = useState<InvoiceItem[]>([{ name: '', qty: 1, rate: 0 }]);
   const [notes, setNotes] = useState<InvoiceNote[]>([]);
   const [subClientId, setSubClientId] = useState('');

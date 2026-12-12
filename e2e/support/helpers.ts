@@ -28,6 +28,18 @@ export async function keep(download: Download, name: string): Promise<void> {
   await download.saveAs(path.join(resultsDir, name));
 }
 
+export async function withinMs<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label} did not happen within ${ms} ms`)), ms);
+  });
+  try {
+    return await Promise.race([promise, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export const desk = {
   get email(): string {
     return process.env.E2E_DESK_EMAIL ?? '';

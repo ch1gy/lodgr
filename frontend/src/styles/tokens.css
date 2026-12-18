@@ -61,6 +61,8 @@
 
   --numeric: tabular-nums lining-nums;
 
+  --marker: var(--color-text);
+
   --space-0: 0;
   --space-1: 2px;
   --space-2: 4px;
@@ -87,6 +89,8 @@
   --rail-w: 200px;
   --rail-w-collapsed: 56px;
   --pane-w: 400px;
+  --inspector-w: 480px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
   --border-width: 1px;
   --border-width-strong: 2px;
   --focus-width: 2px;
@@ -154,6 +158,8 @@
   --color-highlight: #3a3213;
   --color-note: #2b2714;
   --color-scrim: #000000b3;
+
+  --marker: var(--color-accent);
 
   --shadow-1: 0 1px 2px #00000066;
   --shadow-2: 0 8px 24px #00000099, 0 0 0 1px #2a2b31;

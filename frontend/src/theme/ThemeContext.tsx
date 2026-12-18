@@ -15,6 +15,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
+import { runThemeReveal, syncThemeColor } from '../shared/signature/themeReveal';
 
 type Theme = 'light' | 'dark';
 const LS_KEY = 'lodgr.theme';
@@ -47,12 +48,8 @@ function readInitialTheme(): Theme {
 export function applyInitialThemeSync(): void {
   const t = readInitialTheme();
   document.documentElement.setAttribute('data-theme', t);
+  syncThemeColor();
 }
-
-// Type extension for the View Transitions API (TS doesn't ship this yet).
-type DocumentWithVT = Document & {
-  startViewTransition?: (cb: () => void) => { finished: Promise<void> };
-};
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
@@ -62,6 +59,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   // Keep <html data-theme> in sync, and persist.
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    syncThemeColor();
     try { localStorage.setItem(LS_KEY, theme); } catch { /* no-op */ }
   }, [theme]);
 
@@ -84,46 +82,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const toggle = useCallback(
     (opts?: { x?: number; y?: number }) => {
       const next: Theme = theme === 'dark' ? 'light' : 'dark';
-
-      const doc = document as DocumentWithVT;
-      // Honor reduced-motion + browsers without View Transitions API.
-      const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      if (prefersReduced || typeof doc.startViewTransition !== 'function') {
-        setThemeState(next);
-        return;
-      }
-
-      // Run the swap inside startViewTransition so the browser snapshots
-      // before/after and we can animate the new layer in.
-      const transition = doc.startViewTransition(() => {
-        setThemeState(next);
-      });
-
-      // Compute origin point for the circular reveal. Fall back to centre.
-      const x = opts?.x ?? window.innerWidth / 2;
-      const y = opts?.y ?? window.innerHeight / 2;
-      const endRadius = Math.hypot(
-        Math.max(x, window.innerWidth - x),
-        Math.max(y, window.innerHeight - y),
-      );
-
-      transition.finished.catch(() => { /* user navigated away — ignore */ });
-      // Animate the ::view-transition-new pseudo with a clip-path circle that
-      // expands from the click. CSS at the bottom of tokens.css ensures the
-      // root pseudos don't fade or move; we just override the new layer.
-      document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0 at ${x}px ${y}px)`,
-            `circle(${endRadius}px at ${x}px ${y}px)`,
-          ],
-        },
-        {
-          duration: 520,
-          easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-          pseudoElement: '::view-transition-new(root)',
-        },
-      );
+      runThemeReveal(() => setThemeState(next), opts);
     },
     [theme],
   );

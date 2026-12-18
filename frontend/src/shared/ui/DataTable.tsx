@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   rowExpandingFeature,
   rowSortingFeature,
@@ -33,6 +33,8 @@ export interface DataTableSort {
 export interface DataTableExpandable<T extends object> {
   renderDetail: (row: T) => ReactNode;
   label: (row: T) => string;
+  panelLabel?: (row: T) => string;
+  defaultExpandedId?: string;
   mode: 'inline' | 'panel';
 }
 
@@ -63,7 +65,10 @@ export function DataTable<T extends object>({
   error,
   className,
 }: DataTableProps<T>) {
-  const [expanded, setExpanded] = useState<ExpandedState>({});
+  const [expanded, setExpanded] = useState<ExpandedState>(() =>
+    expandable?.defaultExpandedId ? { [expandable.defaultExpandedId]: true } : {},
+  );
+  const panelRef = useRef<HTMLElement>(null);
 
   const sorting: SortingState = useMemo(
     () => (sort ? [{ id: sort.columnId, desc: sort.direction === 'desc' }] : []),
@@ -108,6 +113,20 @@ export function DataTable<T extends object>({
   const colSpan = columns.length;
   const bodyRows = table.getRowModel().rows;
   const panelRow = expandable?.mode === 'panel' ? bodyRows.find((r) => r.getIsExpanded()) : undefined;
+
+  const panelId = panelRow?.id;
+  useEffect(() => {
+    if (!panelId) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (!(event.target instanceof Node) || !panelRef.current?.contains(event.target)) return;
+      event.preventDefault();
+      setExpanded({});
+      requestAnimationFrame(() => document.getElementById(`${panelId}-toggle`)?.focus());
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [panelId]);
 
   return (
     <div className={cx(styles.layout, className)}>
@@ -184,6 +203,7 @@ export function DataTable<T extends object>({
                                 type="button"
                                 className={styles.toggle}
                                 aria-expanded={isOpen}
+                                id={`${row.id}-toggle`}
                                 aria-controls={detailId}
                                 aria-label={expandable.label(row.original)}
                                 onClick={() => row.toggleExpanded()}
@@ -213,7 +233,12 @@ export function DataTable<T extends object>({
         </table>
       </div>
       {expandable?.mode === 'panel' && panelRow && (
-        <aside id={`${panelRow.id}-detail`} aria-label={expandable.label(panelRow.original)} className={styles.panel}>
+        <aside
+          ref={panelRef}
+          id={`${panelRow.id}-detail`}
+          aria-label={(expandable.panelLabel ?? expandable.label)(panelRow.original)}
+          className={styles.panel}
+        >
           {expandable.renderDetail(panelRow.original)}
         </aside>
       )}

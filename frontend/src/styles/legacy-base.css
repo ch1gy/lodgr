@@ -73,25 +73,6 @@ input, textarea, button, a, h1, h2, h3, p, span, svg {
 .ink-red { text-shadow: 0 0 12px color-mix(in oklab, var(--red) 30%, transparent); }
 [data-theme="dark"] .ink-red { text-shadow: 0 0 16px color-mix(in oklab, var(--red) 55%, transparent); }
 
-/* ── Stage vignette + soft top-light ────────────────────────────────────────
- * Apply .sig-stage to the outermost shell div for a subtle depth effect.
- * The radials don't intercept clicks (pointer-events: none on ::after). */
-.sig-stage { position: relative; }
-.sig-stage::after {
-  content: '';
-  position: fixed; inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  background:
-    radial-gradient(ellipse 80% 60% at 50% -10%, color-mix(in oklab, var(--cream) 85%, #fff 15%) 0%, transparent 70%),
-    radial-gradient(ellipse 120% 80% at 50% 110%, rgba(0,0,0,0.06) 0%, transparent 70%);
-}
-[data-theme="dark"] .sig-stage::after {
-  background:
-    radial-gradient(ellipse 80% 60% at 50% -10%, color-mix(in oklab, var(--red) 8%, transparent) 0%, transparent 70%),
-    radial-gradient(ellipse 120% 80% at 50% 110%, rgba(0,0,0,0.3) 0%, transparent 70%);
-}
-
 /* ── Themed scrollbars (§9.1) ────────────────────────────────────────────────
  * Square thumbs — editorial, not pill. Applied via .scroll-area class.
  * Firefox uses the shorthand; WebKit uses the verbose form. */

@@ -1,0 +1,37 @@
+.trigger {
+  gap: var(--space-3);
+  min-height: var(--control-h-lg);
+  padding: var(--space-2);
+  width: 100%;
+  justify-content: flex-start;
+  color: var(--color-text);
+}
+
+.trigger:hover {
+  background-color: var(--color-surface-sunken);
+}
+
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.name {
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+}
+
+.role,
+.email {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}

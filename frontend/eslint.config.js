@@ -40,7 +40,7 @@ const bannedImportRule = (extraPaths = [], extraGroups = []) => [
   'error',
   {
     paths: [...bannedPaths, ...extraPaths].map((name) => ({ name, message: 'This library is not part of the redesign stack (CSP, bundle or maintenance).' })),
-    patterns: [...bannedGroups, ...extraGroups].map((group) => ({ group: [group], message: 'This library is not part of the redesign stack (CSP, bundle or maintenance).' })),
+    patterns: [...bannedGroups, ...extraGroups].map((group) => ({ group: Array.isArray(group) ? group : [group], message: 'This library is not part of the redesign stack (CSP, bundle or maintenance).' })),
   },
 ]
 
@@ -101,7 +101,16 @@ export default tseslint.config(
     rules: {
       'no-restricted-imports': bannedImportRule(
         ['react-day-picker', 'react-dropzone', '@tanstack/react-table'],
-        ['@base-ui/react/*', '../../pages/*', '../../components/*'],
+        [
+          '@base-ui/react/*',
+          '../../pages/*',
+          [
+            '../../components/*',
+            '!../../components/CreateTicketModal',
+            '!../../components/InvoiceModals',
+            '!../../components/MagicLinkModal',
+          ],
+        ],
       ),
     },
   },

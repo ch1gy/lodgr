@@ -1,0 +1,60 @@
+.root {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.rails {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+}
+
+.ack,
+.resolve {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-6);
+}
+
+.ack {
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.resolve {
+  justify-content: flex-end;
+  background-color: var(--color-text);
+  color: var(--color-bg);
+}
+
+.icon {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
+.slide {
+  position: relative;
+  z-index: var(--z-base);
+  background-color: var(--color-surface);
+  transform: translateX(var(--swipe-x, 0));
+}
+
+.slide[data-animating] {
+  transition:
+    transform var(--dur-3) var(--ease-out),
+    opacity var(--dur-3) var(--ease-out);
+}
+
+.slide[data-gone] {
+  transform: translateX(-110vw);
+  opacity: 0;
+  transition:
+    transform var(--dur-3) var(--ease-in-out),
+    opacity var(--dur-3) var(--ease-out);
+}

@@ -70,7 +70,7 @@
 }
 
 .row[data-expanded] {
-  background-color: var(--color-surface-raised);
+  background-color: var(--color-highlight);
 }
 
 .td {
@@ -128,7 +128,7 @@
 }
 
 .panel {
-  flex: 0 0 var(--pane-w);
+  flex: 0 0 var(--inspector-w);
   box-sizing: border-box;
   max-width: 50%;
   padding: var(--space-5);

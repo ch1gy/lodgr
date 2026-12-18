@@ -20,18 +20,27 @@ export interface MenuProps {
   label: string;
   trigger?: ReactNode;
   items: MenuEntry[];
+  header?: ReactNode;
+  side?: 'top' | 'bottom' | 'left' | 'right';
+  align?: 'start' | 'center' | 'end';
+  unstyled?: boolean;
+  size?: 'sm' | 'md';
   className?: string;
 }
 
-export function Menu({ label, trigger, items, className }: MenuProps) {
+export function Menu({ label, trigger, items, header, side = 'bottom', align = 'end', unstyled = false, size = 'md', className }: MenuProps) {
   return (
     <BaseMenu.Root>
-      <BaseMenu.Trigger aria-label={label} className={buttonClass('ghost', 'md', className, trigger === undefined)}>
+      <BaseMenu.Trigger
+        aria-label={label}
+        className={unstyled ? cx(styles.bare, className) : buttonClass('ghost', size, className, trigger === undefined)}
+      >
         {trigger ?? <Ellipsis className={buttonStyles.icon} />}
       </BaseMenu.Trigger>
       <BaseMenu.Portal>
-        <BaseMenu.Positioner className={styles.positioner} sideOffset={4} align="end">
+        <BaseMenu.Positioner className={styles.positioner} sideOffset={4} side={side} align={align}>
           <BaseMenu.Popup className={styles.popup}>
+            {header && <div className={styles.header}>{header}</div>}
             <BaseMenu.List className={styles.list}>
               {items.map((entry, index) => {
                 if (entry === 'separator') return <BaseMenu.Separator key={`sep-${index}`} className={styles.separator} />;

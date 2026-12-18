@@ -12,6 +12,16 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'node',
+    projects: [
+      {
+        extends: true,
+        test: { name: 'utc', env: { TZ: 'UTC' } },
+      },
+      {
+        extends: true,
+        test: { name: 'utc-plus-14', env: { TZ: 'Pacific/Kiritimati' } },
+      },
+    ],
   },
   server: {
     proxy: {

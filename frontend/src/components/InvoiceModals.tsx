@@ -1,12 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Masthead } from '../components/Masthead';
-import { ConfirmModal } from '../components/ConfirmModal';
 import { admin } from '../api/admin';
-import { api } from '../api/client';
-import { addInterval, downloadBlob, extractApiError, localDateString } from '../utils/format';
-import { emitToast } from '../utils/toastBus';
-import { useAuth } from '../auth/AuthContext';
+import { addInterval, extractApiError, localDateString } from '../utils/format';
+import { computeTotals } from '../utils/invoiceMath';
 import type {
   Client,
   CreateInvoicePayload,
@@ -22,41 +18,12 @@ import '../styles/v2.css';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-/** Mirror of backend compute_totals: vat = round(subtotal * rate / 100). */
-function computeTotals(subtotal: number, taxRate: number): { vat: number; grandTotal: number } {
-  if (taxRate <= 0) return { vat: 0, grandTotal: subtotal };
-  const vat = Math.round(subtotal * taxRate / 100);
-  return { vat, grandTotal: subtotal + vat };
-}
-
-function fmtDate(s: string): string {
-  if (!s) return '—';
-  const d = new Date(s + 'T00:00:00');
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-}
-
 const STATUS_LABEL: Record<InvoiceStatus, string> = {
   draft: 'Draft',
   sent: 'Sent',
   paid: 'Paid',
   void: 'Void',
 };
-
-const STATUS_COLOR: Record<InvoiceStatus, string> = {
-  draft: 'var(--mid)',
-  sent: 'var(--ink)',
-  paid: '#2a7a3b',
-  void: 'var(--mid)',
-};
-
-function validTransitionsFor(status: InvoiceStatus): InvoiceStatus[] {
-  switch (status) {
-    case 'draft': return ['sent'];
-    case 'sent':  return ['draft', 'paid', 'void'];
-    case 'paid':  return ['void'];
-    case 'void':  return [];
-  }
-}
 
 const RECUR_INTERVALS: RecurInterval[] = ['monthly', 'quarterly', 'yearly'];
 
@@ -202,7 +169,7 @@ interface CreateModalProps {
   onClose: () => void;
 }
 
-function CreateInvoiceModal({ clients, onClose }: CreateModalProps) {
+export function CreateInvoiceModal({ clients, onClose }: CreateModalProps) {
   const qc = useQueryClient();
   const today = localDateString(new Date());
   const twoWeeks = localDateString(new Date(Date.now() + 14 * 86400000));
@@ -481,7 +448,7 @@ interface EditModalProps {
   onClose: () => void;
 }
 
-function EditInvoiceModal({ invoice, onClose }: EditModalProps) {
+export function EditInvoiceModal({ invoice, onClose }: EditModalProps) {
   const qc = useQueryClient();
 
   const [number, setNumber]               = useState(invoice.number);
@@ -698,7 +665,7 @@ function EditInvoiceModal({ invoice, onClose }: EditModalProps) {
 // A sent, paid or void invoice is locked apart from status, KRA number and
 // recurrence. This is the one place the desk can stop or reschedule a template.
 
-function RecurrenceModal({ invoice, onClose }: EditModalProps) {
+export function RecurrenceModal({ invoice, onClose }: EditModalProps) {
   const qc = useQueryClient();
   const [recurring, setRecurring]         = useState(invoice.recurring);
   const [recurInterval, setRecurInterval] = useState<RecurInterval>(invoice.recur_interval ?? 'monthly');
@@ -759,439 +726,6 @@ function RecurrenceModal({ invoice, onClose }: EditModalProps) {
           </div>
         </form>
       </div>
-    </div>
-  );
-}
-
-// ── Invoice row ───────────────────────────────────────────────────────────────
-
-interface InvoiceRowProps {
-  invoice: InvoiceResponse;
-  clientName: string;
-  isDesk: boolean;
-  onStatusChange: (id: string, status: InvoiceStatus) => void;
-  onDelete: (id: string) => void;
-  onDownload: (id: string) => void;
-  onPreview: (id: string) => void;
-  onEdit: (invoice: InvoiceResponse) => void;
-  onEditRecurrence: (invoice: InvoiceResponse) => void;
-}
-
-function InvoiceRow({ invoice, clientName, isDesk, onStatusChange, onDelete, onDownload, onPreview, onEdit, onEditRecurrence }: InvoiceRowProps) {
-  const [expanded, setExpanded] = useState(false);
-  const subtotal = invoice.items.reduce((acc, it) => acc + it.qty * it.rate, 0);
-  const { vat, grandTotal: total } = computeTotals(subtotal, invoice.tax_rate ?? 0);
-
-  return (
-    <div style={{ borderBottom: '1px solid var(--rule)' }}>
-      {/* ── Summary row ─────────────────────────────────────────────────── */}
-      <div className="lg-inv-row" onClick={() => setExpanded((v) => !v)}>
-        <span className="lg-inv-c-exp" style={{ color: 'var(--mid)' }}>{expanded ? '▾' : '▸'}</span>
-        <div className="lg-inv-c-id">
-          <div style={{ fontFamily: 'var(--sans)', fontSize: 13, fontWeight: 500, color: 'var(--ink)' }}>
-            {invoice.number}
-            {invoice.kra_number && (
-              <span style={{ marginLeft: 8, color: 'var(--mid)', fontSize: 10 }}>· {invoice.kra_number}</span>
-            )}
-          </div>
-          <div style={{ color: 'var(--mid)', marginTop: 2 }}>
-            {clientName}
-            {invoice.sub_client_name && <span> › {invoice.sub_client_name}</span>}
-          </div>
-        </div>
-        <div className="lg-inv-c-issued" style={{ color: 'var(--mid)' }}>{fmtDate(invoice.issued_date)}</div>
-        <div className="lg-inv-c-due" style={{ color: invoice.status === 'paid' ? '#2a7a3b' : invoice.status === 'draft' ? 'var(--mid)' : 'var(--ink)' }}>
-          {fmtDate(invoice.due_date)}
-        </div>
-        <div className="lg-inv-c-status" style={{ color: STATUS_COLOR[invoice.status], fontWeight: 500 }}>
-          {STATUS_LABEL[invoice.status]}
-        </div>
-        <div className="lg-inv-c-amount" style={{ fontWeight: 600, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
-          {invoice.currency} {total.toLocaleString('en-US')}
-        </div>
-        <div className="lg-inv-c-acts" style={{ display: 'flex', gap: 8 }}>
-          {isDesk && invoice.status === 'draft' && (
-            <button type="button" onClick={(e) => { e.stopPropagation(); onEdit(invoice); }}
-              style={{ fontFamily: 'var(--mono)', fontSize: 9, letterSpacing: '.10em', textTransform: 'uppercase', background: 'none', border: '1px solid var(--rule)', padding: '3px 10px', cursor: 'pointer', color: 'var(--ink)' }}>
-              Edit ✎
-            </button>
-          )}
-          {isDesk && invoice.status !== 'draft' && invoice.status !== 'void' && invoice.recurring && (
-            <button type="button" className="lg-inv-act" onClick={(e) => { e.stopPropagation(); onEditRecurrence(invoice); }}>
-              Recurrence ↻
-            </button>
-          )}
-          <button type="button" onClick={(e) => { e.stopPropagation(); void onPreview(invoice.id); }}
-            style={{ fontFamily: 'var(--mono)', fontSize: 9, letterSpacing: '.10em', textTransform: 'uppercase', background: 'none', border: '1px solid var(--rule)', padding: '3px 10px', cursor: 'pointer', color: 'var(--mid)' }}>
-            Preview ↗
-          </button>
-          <button type="button" onClick={(e) => { e.stopPropagation(); void onDownload(invoice.id); }}
-            style={{ fontFamily: 'var(--mono)', fontSize: 9, letterSpacing: '.10em', textTransform: 'uppercase', background: 'none', border: '1px solid var(--rule)', padding: '3px 10px', cursor: 'pointer', color: 'var(--mid)' }}>
-            Download ↓
-          </button>
-          {isDesk && invoice.status === 'draft' && (
-            <button type="button" onClick={(e) => { e.stopPropagation(); onDelete(invoice.id); }}
-              style={{ fontFamily: 'var(--mono)', fontSize: 9, letterSpacing: '.10em', textTransform: 'uppercase', background: 'none', border: '1px solid var(--rule)', padding: '3px 10px', cursor: 'pointer', color: 'var(--red)' }}>
-              Del
-            </button>
-          )}
-          {isDesk && (invoice.status === 'sent' || invoice.status === 'paid') && (
-            <button type="button" onClick={(e) => { e.stopPropagation(); onStatusChange(invoice.id, 'void'); }}
-              style={{ fontFamily: 'var(--mono)', fontSize: 9, letterSpacing: '.10em', textTransform: 'uppercase', background: 'none', border: '1px solid var(--rule)', padding: '3px 10px', cursor: 'pointer', color: 'var(--mid)' }}>
-              Void
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* ── Expanded detail ──────────────────────────────────────────────── */}
-      {expanded && (
-        <div className="lg-inv-exp">
-          {/* Status control */}
-          {isDesk ? (
-            <div style={{ display: 'flex', gap: 8, marginBottom: 14, paddingTop: 14 }}>
-              {/* Always show current status as selected; show reachable transitions as buttons */}
-              {([invoice.status, ...validTransitionsFor(invoice.status)] as InvoiceStatus[]).map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => onStatusChange(invoice.id, s)}
-                  style={{
-                    fontFamily: 'var(--mono)', fontSize: 9, letterSpacing: '.12em', textTransform: 'uppercase',
-                    background: invoice.status === s ? 'var(--ink)' : 'none',
-                    color: invoice.status === s ? 'var(--cream)' : 'var(--mid)',
-                    border: '1px solid var(--rule)', padding: '3px 12px', cursor: 'pointer',
-                  }}
-                >
-                  {STATUS_LABEL[s]}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div style={{ paddingTop: 14, marginBottom: 14, fontFamily: 'var(--mono)', fontSize: 10, letterSpacing: '.08em', textTransform: 'uppercase', color: STATUS_COLOR[invoice.status] }}>
-              {STATUS_LABEL[invoice.status]}
-            </div>
-          )}
-
-          {/* Items table */}
-          <div style={{ fontFamily: 'var(--mono)', fontSize: 9, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--mid)', marginBottom: 6 }}>
-            Line items
-          </div>
-          {invoice.items.map((it, i) => (
-            <div key={i} style={{ display: 'grid', gridTemplateColumns: '1fr 50px 100px 100px', gap: 12, fontFamily: 'var(--sans)', fontSize: 12, padding: '6px 0', borderBottom: '1px solid var(--rule)' }}>
-              <div>
-                <b>{it.name}</b>
-                {it.sub && <div style={{ color: 'var(--mid)', fontSize: 11 }}>{it.sub}</div>}
-              </div>
-              <div style={{ textAlign: 'right', color: 'var(--mid)', fontFamily: 'var(--mono)', fontSize: 11 }}>{it.qty}</div>
-              <div style={{ textAlign: 'right', fontFamily: 'var(--mono)', fontSize: 11 }}>@ {it.rate.toLocaleString('en-US')}</div>
-              <div style={{ textAlign: 'right', fontFamily: 'var(--mono)', fontSize: 11, fontWeight: 600 }}>{(it.qty * it.rate).toLocaleString('en-US')}</div>
-            </div>
-          ))}
-          {(invoice.tax_rate ?? 0) > 0 && (
-            <div style={{ textAlign: 'right', fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--mid)', padding: '6px 0 2px' }}>
-              Subtotal: {invoice.currency} {subtotal.toLocaleString('en-US')}
-              {' · '}VAT ({invoice.tax_rate}%): {invoice.currency} {vat.toLocaleString('en-US')}
-            </div>
-          )}
-          <div style={{ textAlign: 'right', fontFamily: 'var(--mono)', fontSize: 12, fontWeight: 600, padding: '8px 0', borderTop: '2px solid var(--ink)' }}>
-            {invoice.currency} {total.toLocaleString('en-US')}
-          </div>
-
-          {/* Notes */}
-          {invoice.notes.length > 0 && (
-            <div style={{ marginTop: 10 }}>
-              {invoice.notes.map((n, i) => (
-                <div key={i} style={{ display: 'grid', gridTemplateColumns: '100px 1fr', gap: 12, fontFamily: 'var(--sans)', fontSize: 11, padding: '4px 0', color: 'var(--ink-soft)' }}>
-                  <span style={{ fontFamily: 'var(--mono)', fontSize: 9, color: 'var(--mid)', textTransform: 'uppercase', letterSpacing: '.1em' }}>{n.k}</span>
-                  <span>{n.v}</span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {invoice.recurring && (
-            <div style={{ marginTop: 8, fontFamily: 'var(--mono)', fontSize: 9.5, color: 'var(--mid)' }}>
-              Recurring {invoice.recur_interval} · next: {invoice.next_recur_date ?? '—'}
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ── Page ──────────────────────────────────────────────────────────────────────
-
-export function InvoicesPage() {
-  const qc = useQueryClient();
-  const { isDesk } = useAuth();
-  const [createOpen, setCreateOpen]         = useState(false);
-  const [editingInvoice, setEditingInvoice] = useState<InvoiceResponse | null>(null);
-  const [recurrenceInvoice, setRecurrenceInvoice] = useState<InvoiceResponse | null>(null);
-  const [filterStatus, setFilterStatus]     = useState<InvoiceStatus | 'all'>('all');
-  const [sortBy, setSortBy]                 = useState<'date' | 'sub_client'>('date');
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const [confirmVoidId, setConfirmVoidId]   = useState<string | null>(null);
-  const [mutationErr, setMutationErr]       = useState('');
-
-  const invoicesQ = useQuery({
-    queryKey: ['invoices'],
-    queryFn: () => admin.listInvoices(),
-  });
-
-  const clientsQ = useQuery({
-    queryKey: ['clients'],
-    queryFn: () => admin.listClients(),
-    enabled: isDesk,
-  });
-
-  const invoices = useMemo<InvoiceResponse[]>(() => invoicesQ.data ?? [], [invoicesQ.data]);
-  const clients = useMemo<Client[]>(() => clientsQ.data ?? [], [clientsQ.data]);
-
-  const clientMap = useMemo(() => {
-    const m: Record<string, string> = {};
-    for (const c of clients) m[c.id] = c.name;
-    return m;
-  }, [clients]);
-
-  const visible = useMemo(() => {
-    const filtered = filterStatus === 'all' ? invoices : invoices.filter((inv) => inv.status === filterStatus);
-    if (sortBy !== 'sub_client') return filtered;
-    return [...filtered].sort((a, b) =>
-      (a.sub_client_name ?? '￿').localeCompare(b.sub_client_name ?? '￿'),
-    );
-  }, [invoices, filterStatus, sortBy]);
-
-  const statusM = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: InvoiceStatus }) =>
-      admin.updateInvoice(id, { status } as UpdateInvoicePayload),
-    onSuccess: () => { setMutationErr(''); void qc.invalidateQueries({ queryKey: ['invoices'] }); },
-    onError: (e: Error) => setMutationErr(extractApiError(e, 'Could not change the invoice status')),
-  });
-
-  const deleteM = useMutation({
-    mutationFn: (id: string) => admin.deleteInvoice(id),
-    onSuccess: () => { setMutationErr(''); void qc.invalidateQueries({ queryKey: ['invoices'] }); },
-    onError: (e: Error) => setMutationErr(extractApiError(e, 'Could not delete the invoice')),
-  });
-
-  const voidTarget = invoices.find((i) => i.id === confirmVoidId);
-
-  async function handlePreview(id: string) {
-    // Same bytes as Download. The window must be opened synchronously, inside
-    // the click, or the popup blocker stops it; it is pointed at the PDF once
-    // the PDF has been fetched.
-    const win = window.open('', '_blank');
-    try {
-      const pdf = await api
-        .get<Blob>(`/admin/invoices/${id}/pdf`, { responseType: 'blob' })
-        .then((r) => r.data);
-      const url = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
-      if (win) {
-        win.location.href = url;
-        // Give the new tab time to load it before the URL is released.
-        window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-      } else {
-        // The browser refused the window anyway: save the file instead.
-        URL.revokeObjectURL(url);
-        const inv = invoices.find((i) => i.id === id);
-        downloadBlob(pdf, `invoice-${inv?.number ?? id.slice(0, 8)}.pdf`);
-      }
-    } catch (e) {
-      win?.close();
-      emitToast({ kind: 'error', text: extractApiError(e, 'Could not open the invoice preview') });
-    }
-  }
-
-  async function handleDownload(id: string) {
-    try {
-      const blob = await api
-        .get<Blob>(`/admin/invoices/${id}/pdf`, { responseType: 'blob' })
-        .then((r) => r.data);
-      const inv = invoices.find((i) => i.id === id);
-      const num = inv?.number ?? id.slice(0, 8);
-      downloadBlob(blob, `invoice-${num}.pdf`);
-    } catch (e) {
-      emitToast({ kind: 'error', text: extractApiError(e, 'Could not download the invoice') });
-    }
-  }
-
-  const counts = useMemo(() => {
-    const c: Record<InvoiceStatus | 'all', number> = { all: invoices.length, draft: 0, sent: 0, paid: 0, void: 0 };
-    for (const inv of invoices) c[inv.status]++;
-    return c;
-  }, [invoices]);
-
-  const totalPaid = useMemo(() =>
-    invoices
-      .filter((inv) => inv.status === 'paid')
-      .reduce((acc, inv) => {
-        const sub = inv.items.reduce((s, it) => s + it.qty * it.rate, 0);
-        return acc + computeTotals(sub, inv.tax_rate ?? 0).grandTotal;
-      }, 0),
-    [invoices],
-  );
-
-  return (
-    <div className="lg-list grain">
-      <Masthead active="invoices" />
-
-      <div className="lg-list__body">
-        <div className="lg-list__head">
-          <div>
-            <h1 className="lg-list__title">
-              Invoices
-              <span className="lg-list__title-count">/ {String(counts.all).padStart(3, '0')}</span>
-            </h1>
-            <div className="lg-list__sub">
-              {counts.draft} draft · {counts.sent} sent · {counts.paid} paid{counts.void > 0 ? ` · ${counts.void} void` : ''}
-            </div>
-          </div>
-          <div className="lg-list__head-meta">
-            <div className="lg-list__kpi">
-              <span className="red">{totalPaid.toLocaleString('en-US')}</span>
-            </div>
-            <div className="lg-list__kpi-lbl">KES paid to date</div>
-          </div>
-        </div>
-
-        {/* ── Filter + actions ────────────────────────────────────────────── */}
-        <div className="lg-list__filt">
-          <div className="lg-list__filt-group">
-            {(['all', 'draft', 'sent', 'paid', 'void'] as const).map((s) => (
-              <button
-                key={s}
-                type="button"
-                className={'lg-list__filt-tab' + (filterStatus === s ? ' is-active' : '')}
-                onClick={() => setFilterStatus(s)}
-              >
-                {s === 'all' ? 'All' : STATUS_LABEL[s]} <b>{counts[s]}</b>
-              </button>
-            ))}
-          </div>
-          <div className="lg-list__filt-spacer" />
-          <div className="lg-list__filt-group">
-            <button
-              type="button"
-              className={'lg-list__filt-tab' + (sortBy === 'date' ? ' is-active' : '')}
-              onClick={() => setSortBy('date')}
-            >
-              By date
-            </button>
-            <button
-              type="button"
-              className={'lg-list__filt-tab' + (sortBy === 'sub_client' ? ' is-active' : '')}
-              onClick={() => setSortBy('sub_client')}
-            >
-              By sub-client
-            </button>
-          </div>
-          {isDesk && (
-            <button
-              type="button"
-              className="lg-list__filt-new"
-              onClick={() => setCreateOpen(true)}
-            >
-              + New invoice
-            </button>
-          )}
-        </div>
-
-        {mutationErr && (
-          <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: 'var(--red)', margin: '8px 0' }}>{mutationErr}</div>
-        )}
-
-        {/* ── Column headers + rows (scroll on mobile) ─────────────────────── */}
-        <div className="lg-inv-table-wrap">
-        <div className="lg-inv-cols">
-          <span />
-          <span>Ref / Client</span>
-          <span className="lg-inv-c-issued">Issued</span>
-          <span>Due</span>
-          <span>Status</span>
-          <span>Amount</span>
-          <span />
-        </div>
-
-        {/* ── Rows ─────────────────────────────────────────────────────────── */}
-        <div className="lg-list__rows">
-          {invoicesQ.isLoading && (
-            <div className="lg-list__state"><h3>Loading invoices…</h3></div>
-          )}
-          {invoicesQ.isError && (
-            <div className="lg-list__state"><h3>Couldn't load invoices.</h3></div>
-          )}
-          {!invoicesQ.isLoading && visible.length === 0 && (
-            <div className="lg-list__state">
-              <h3>No invoices yet.</h3>
-              {filterStatus === 'all' ? 'Create your first one above.' : `No ${filterStatus} invoices.`}
-            </div>
-          )}
-          {visible.map((inv) => (
-            <InvoiceRow
-              key={inv.id}
-              invoice={inv}
-              isDesk={isDesk}
-              clientName={
-                isDesk
-                  ? inv.client_id
-                    ? (clientMap[inv.client_id] ?? inv.client_id.slice(0, 8))
-                    : `${inv.billed_to_name || '—'} (former client)`
-                  : inv.billed_to_name || 'You'
-              }
-              onStatusChange={(id, status) =>
-                status === 'void' ? setConfirmVoidId(id) : statusM.mutate({ id, status })
-              }
-              onEdit={(inv) => setEditingInvoice(inv)}
-              onEditRecurrence={(inv) => setRecurrenceInvoice(inv)}
-              onDelete={(id) => setConfirmDeleteId(id)}
-              onPreview={handlePreview}
-              onDownload={handleDownload}
-            />
-          ))}
-        </div>
-        </div>{/* end .lg-inv-table-wrap */}
-      </div>
-
-      {createOpen && (
-        <CreateInvoiceModal
-          clients={clients}
-          onClose={() => setCreateOpen(false)}
-        />
-      )}
-      {editingInvoice && (
-        <EditInvoiceModal
-          invoice={editingInvoice}
-          onClose={() => setEditingInvoice(null)}
-        />
-      )}
-      {recurrenceInvoice && (
-        <RecurrenceModal
-          invoice={recurrenceInvoice}
-          onClose={() => setRecurrenceInvoice(null)}
-        />
-      )}
-      {confirmDeleteId && (
-        <ConfirmModal
-          title="Delete this invoice?"
-          body="This cannot be undone."
-          confirmLabel="Delete"
-          danger
-          onConfirm={() => { deleteM.mutate(confirmDeleteId); setConfirmDeleteId(null); }}
-          onCancel={() => setConfirmDeleteId(null)}
-        />
-      )}
-      {confirmVoidId && (
-        <ConfirmModal
-          title={`Void ${voidTarget?.number ?? 'this invoice'}?`}
-          body="A void invoice stays on record but can no longer be edited, sent or paid. This cannot be undone."
-          confirmLabel="Void"
-          danger
-          onConfirm={() => { statusM.mutate({ id: confirmVoidId, status: 'void' }); setConfirmVoidId(null); }}
-          onCancel={() => setConfirmVoidId(null)}
-        />
-      )}
     </div>
   );
 }

@@ -327,7 +327,7 @@ fn invoice_prints_the_desk_contact_tax_id_and_payment_details() {
     d.vat_number = "P051234567X".into();
     d.payment_details = "Bank: Example Bank\nAccount <12345>".into();
 
-    let html = render_invoice_html_pub(&invoice(), &d);
+    let html = render_invoice_html_pub(&invoice(), &d).unwrap();
 
     assert!(html.contains("+254 700 000 000"));
     assert!(html.contains("VAT / PIN"));
@@ -340,7 +340,7 @@ fn invoice_prints_the_desk_contact_tax_id_and_payment_details() {
 
 #[test]
 fn invoice_omits_blank_desk_lines_and_has_no_placeholders_or_network_links() {
-    let html = render_invoice_html_pub(&invoice(), &desk());
+    let html = render_invoice_html_pub(&invoice(), &desk()).unwrap();
     let lower = html.to_lowercase();
 
     assert!(!html.contains("class=\"inv__pay\""));

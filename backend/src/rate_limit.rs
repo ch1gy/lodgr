@@ -5,13 +5,13 @@ use std::{
     collections::HashMap,
     net::{IpAddr, SocketAddr},
     sync::Arc,
-    time::Instant,
+    time::{Duration, Instant},
 };
 
 use axum::{
     body::Body,
     extract::ConnectInfo,
-    http::{HeaderName, HeaderValue, Request, StatusCode},
+    http::{header::RETRY_AFTER, HeaderValue, Request, StatusCode},
     middleware::Next,
     response::{IntoResponse, Response},
     Extension,
@@ -79,6 +79,23 @@ impl IpRateLimiter {
     }
 }
 
+const MAX_RETRY_AFTER_SECS: u64 = 3600;
+
+fn retry_after_secs(rate_per_sec: f64) -> u64 {
+    Duration::try_from_secs_f64((1.0 / rate_per_sec).ceil()).map_or(MAX_RETRY_AFTER_SECS, |d| {
+        d.as_secs().min(MAX_RETRY_AFTER_SECS)
+    })
+}
+
+pub fn too_many_requests(rate_per_sec: f64) -> Response {
+    let mut resp = StatusCode::TOO_MANY_REQUESTS.into_response();
+    resp.headers_mut().insert(
+        RETRY_AFTER,
+        HeaderValue::from(retry_after_secs(rate_per_sec)),
+    );
+    resp
+}
+
 /// Axum `from_fn` middleware — apply with `.layer(Extension(limiter))` on the
 /// routes you want to protect.
 pub async fn rate_limit_by_ip(
@@ -88,13 +105,7 @@ pub async fn rate_limit_by_ip(
     next: Next,
 ) -> Response {
     if !limiter.allow(addr.ip()).await {
-        let retry_secs = (1.0 / limiter.rate_per_sec).ceil() as u64;
-        let mut resp = StatusCode::TOO_MANY_REQUESTS.into_response();
-        if let Ok(v) = HeaderValue::from_str(&retry_secs.to_string()) {
-            resp.headers_mut()
-                .insert(HeaderName::from_static("retry-after"), v);
-        }
-        return resp;
+        return too_many_requests(limiter.rate_per_sec);
     }
     next.run(req).await
 }
@@ -113,13 +124,7 @@ pub async fn rate_limit_reports(
     next: Next,
 ) -> Response {
     if !limiter.0.allow(addr.ip()).await {
-        let retry_secs = (1.0 / limiter.0.rate_per_sec).ceil() as u64;
-        let mut resp = StatusCode::TOO_MANY_REQUESTS.into_response();
-        if let Ok(v) = HeaderValue::from_str(&retry_secs.to_string()) {
-            resp.headers_mut()
-                .insert(HeaderName::from_static("retry-after"), v);
-        }
-        return resp;
+        return too_many_requests(limiter.0.rate_per_sec);
     }
     next.run(req).await
 }

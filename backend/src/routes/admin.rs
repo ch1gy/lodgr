@@ -342,7 +342,7 @@ pub async fn create_sub_client(
     Json(body): Json<CreateSubClientRequest>,
 ) -> AppResult<impl IntoResponse> {
     let name = body.name.trim().to_owned();
-    if name.is_empty() || name.len() > 120 {
+    if name.is_empty() || crate::text::byte_len(&name) > 120 {
         return Err(AppError::BadRequest(
             "sub-client name must be 1–120 characters".into(),
         ));

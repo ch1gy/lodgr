@@ -9,6 +9,10 @@
 | Pushing asks for approval. | K12 | `permissions.ask` in `.claude/settings.json` |
 | Only the Markdown files in `scripts/markdown-allowlist.txt` exist. Agents do not edit that file. | K9 | `.claude/hooks/markdown-allowlist.mjs`, `scripts/check-markdown-allowlist.mjs`, the `repo-checks` CI job |
 | `cargo audit` runs with no `--ignore`. | K1 | the `cargo audit` step in `.github/workflows/ci.yml` |
+| No `#[allow]` or `#[expect]` in the backend library and binary crates. | K1 | clippy `allow_attributes`, `allow_attributes_without_reason` in the `#![deny(...)]` lists of `backend/src/lib.rs` and `backend/src/main.rs`; `backend/tests/crate_root_lints.rs` fails if the two lists differ. `backend/tests` is not covered |
+| No `unwrap`, `expect` or `panic!` in the backend library and binary crates outside test code. | K4 | clippy `unwrap_used`, `expect_used`, `panic` in the same `#![deny(...)]` lists; `clippy.toml` allows them in `#[cfg(test)]` code |
+| No integer `as` cast that truncates, drops a sign or wraps in the backend library and binary crates. | K2 | clippy `cast_possible_truncation`, `cast_sign_loss`, `cast_possible_wrap` in the same lists |
+| No string slicing by byte range. Use `text::char_len` for a limit people see and `text::byte_len` where bytes are meant, never `str::len` or `String::len`. | K3 | clippy `string_slice` and `disallowed_methods` (paths in `clippy.toml`) in the same lists; `backend/Cargo.toml` sets `disallowed_methods = "allow"` so the test crates are not checked |
 | Every bug fix ships a test that fails without the fix. | K10 | review |
 | A change to behaviour that `README.md`, `docs/PRIVACY-NOTICE.md` or `docs/INCIDENT-RESPONSE.md` describes also corrects that text. | K9 | review |
 | Never edit a file in `backend/migrations/`. Add a new one. | none | review |

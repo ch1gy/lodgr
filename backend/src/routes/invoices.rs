@@ -4,6 +4,8 @@ use axum::{
     response::IntoResponse,
     Json,
 };
+use std::time::Duration;
+
 use chrono::NaiveDate;
 use serde::Deserialize;
 use sqlx::SqlitePool;
@@ -99,7 +101,7 @@ fn payment_section(details: &str) -> String {
 
 fn fmt_num(n: u64) -> String {
     let s = n.to_string();
-    let mut out = String::with_capacity(s.len() + s.len() / 3);
+    let mut out = String::with_capacity(s.chars().count() + s.chars().count() / 3);
     for (i, c) in s.chars().rev().enumerate() {
         if i > 0 && i % 3 == 0 {
             out.push(',');
@@ -112,24 +114,29 @@ fn fmt_num(n: u64) -> String {
 // ── Tax math ─────────────────────────────────────────────────────────────────
 
 /// Thin pub wrapper for integration tests.
-pub fn render_invoice_html_pub(inv: &InvoiceResponse, desk: &DeskProfile) -> String {
+pub fn render_invoice_html_pub(inv: &InvoiceResponse, desk: &DeskProfile) -> AppResult<String> {
     render_invoice_html(inv, desk)
 }
 
 /// Compute VAT and grand total. Single authoritative location — frontend must
 /// mirror this rule: `vat = round(subtotal * rate / 100)`, half-up.
-pub fn compute_totals(subtotal: u64, tax_rate: f64) -> (u64, u64) {
+pub fn compute_totals(subtotal: u64, tax_rate: f64) -> AppResult<(u64, u64)> {
     if tax_rate <= 0.0 {
-        return (0, subtotal);
+        return Ok((0, subtotal));
     }
-    let vat = (subtotal as f64 * tax_rate / 100.0).round() as u64;
-    (vat, subtotal + vat)
+    let vat = whole_f64_to_u64((subtotal as f64 * tax_rate / 100.0).round())
+        .ok_or_else(|| AppError::Internal("invoice VAT is out of range".into()))?;
+    Ok((vat, subtotal + vat))
+}
+
+fn whole_f64_to_u64(x: f64) -> Option<u64> {
+    Duration::try_from_secs_f64(x).ok().map(|d| d.as_secs())
 }
 
 /// Format a rate like 16.0 → "16", 8.1 → "8.1".
 fn fmt_rate(r: f64) -> String {
     if r == r.trunc() {
-        format!("{}", r as u64)
+        format!("{r:.0}")
     } else {
         format!("{r}")
     }
@@ -137,9 +144,9 @@ fn fmt_rate(r: f64) -> String {
 
 // ── HTML renderer ─────────────────────────────────────────────────────────────
 
-fn render_invoice_html(inv: &InvoiceResponse, desk: &DeskProfile) -> String {
+fn render_invoice_html(inv: &InvoiceResponse, desk: &DeskProfile) -> AppResult<String> {
     let subtotal: u64 = inv.items.iter().map(|it| it.qty as u64 * it.rate).sum();
-    let (vat, total) = compute_totals(subtotal, inv.tax_rate);
+    let (vat, total) = compute_totals(subtotal, inv.tax_rate)?;
 
     let item_rows: String = inv
         .items
@@ -261,7 +268,7 @@ fn render_invoice_html(inv: &InvoiceResponse, desk: &DeskProfile) -> String {
         String::new()
     };
 
-    format!(
+    Ok(format!(
         r#"<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -445,7 +452,7 @@ html,body{{background:#ece5d3;padding:0;margin:0;height:100%}}
         } else {
             format!("<div class=\"inv__notes\">{note_rows}</div>")
         },
-    )
+    ))
 }
 
 // ── Request/response types ────────────────────────────────────────────────────
@@ -964,7 +971,7 @@ pub async fn pdf_download(
     let desk = db::desk_profile::get(&pool).await?;
     let dto = InvoiceResponse::from(inv);
     let number = dto.number.clone();
-    let html = render_invoice_html(&dto, &desk);
+    let html = render_invoice_html(&dto, &desk)?;
 
     let pdf = crate::pdf::render(&html).await?;
 

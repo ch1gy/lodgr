@@ -181,17 +181,17 @@ impl Config {
             std::env::var("STATIC_DIR").ok().as_deref(),
         );
 
-        let jwt_secret = Zeroizing::new(std::env::var("JWT_SECRET").unwrap_or_else(|_| {
-            panic!(
+        let jwt_secret = Zeroizing::new(std::env::var("JWT_SECRET").map_err(|_| {
+            anyhow::anyhow!(
                 "FATAL: JWT_SECRET environment variable is not set. \
                  Generate one with: openssl rand -hex 32"
             )
-        }));
+        })?);
 
-        if jwt_secret.len() < 32 {
-            panic!(
+        if crate::text::byte_len(&jwt_secret) < 32 {
+            anyhow::bail!(
                 "FATAL: JWT_SECRET must be at least 32 bytes (256 bits), got {} bytes.",
-                jwt_secret.len()
+                crate::text::byte_len(&jwt_secret)
             );
         }
 
@@ -242,7 +242,7 @@ impl Config {
         {
             "starttls" => SmtpTls::Starttls,
             "none" => SmtpTls::None,
-            other => panic!(
+            other => anyhow::bail!(
                 "FATAL: unknown SMTP_TLS value '{other}'. \
                  Valid values: starttls (default), none (dev only)."
             ),
@@ -269,12 +269,12 @@ impl Config {
 
         let email_hash_salt = Zeroizing::new(
             std::env::var("EMAIL_HASH_SALT")
-                .unwrap_or_else(|_| panic!("FATAL: EMAIL_HASH_SALT not set")),
+                .map_err(|_| anyhow::anyhow!("FATAL: EMAIL_HASH_SALT not set"))?,
         );
 
         // Prevent magic links being generated over plain HTTP in production.
         if cookie_secure && base_url.starts_with("http://") {
-            panic!(
+            anyhow::bail!(
                 "FATAL: COOKIE_SECURE=true but BASE_URL starts with 'http://'. \
                  Magic links would be delivered over plain HTTP, exposing one-time tokens. \
                  Fix: set BASE_URL=https://your-domain.com  \

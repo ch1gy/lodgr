@@ -112,14 +112,21 @@ fn hex_encode(bytes: &[u8]) -> String {
 }
 
 fn decode_hex(s: &str) -> Result<Vec<u8>, String> {
-    if !s.len().is_multiple_of(2) {
-        return Err(format!("odd hex length: {}", s.len()));
+    let bytes = s.as_bytes();
+    if !bytes.len().is_multiple_of(2) {
+        return Err(format!("odd hex length: {}", bytes.len()));
     }
-    (0..s.len())
-        .step_by(2)
-        .map(|i| {
-            u8::from_str_radix(&s[i..i + 2], 16)
+    bytes
+        .chunks(2)
+        .enumerate()
+        .map(|(n, pair)| {
+            let i = n * 2;
+            std::str::from_utf8(pair)
                 .map_err(|e| format!("invalid hex at position {i}: {e}"))
+                .and_then(|p| {
+                    u8::from_str_radix(p, 16)
+                        .map_err(|e| format!("invalid hex at position {i}: {e}"))
+                })
         })
         .collect()
 }

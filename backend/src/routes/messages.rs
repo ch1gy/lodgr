@@ -123,7 +123,13 @@ pub async fn post_message(
 
                 // Prefix with a short UUID segment to prevent overwriting an
                 // existing attachment with the same original filename.
-                let unique_name = format!("{}-{safe_name}", &Uuid::new_v4().to_string()[..8]);
+                let id_prefix: String = Uuid::new_v4()
+                    .simple()
+                    .to_string()
+                    .chars()
+                    .take(8)
+                    .collect();
+                let unique_name = format!("{id_prefix}-{safe_name}");
                 let dest = canonical_dir.join(&unique_name);
                 fs::write(&dest, &data)
                     .await

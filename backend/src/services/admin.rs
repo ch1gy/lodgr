@@ -120,7 +120,7 @@ pub async fn create_client(
     password: String,
     profile: Option<NewClientProfile>,
 ) -> AppResult<User> {
-    if name.is_empty() || name.len() > 100 {
+    if name.is_empty() || crate::text::byte_len(&name) > 100 {
         return Err(AppError::BadRequest("name must be 1–100 characters".into()));
     }
     validate_email(&email)?;
@@ -386,7 +386,7 @@ pub async fn update_client_profile(
 
     let name = match input.name {
         Some(ref n) => {
-            if n.is_empty() || n.len() > 100 {
+            if n.is_empty() || crate::text::byte_len(n) > 100 {
                 return Err(AppError::BadRequest("name must be 1–100 characters".into()));
             }
             n.clone()
@@ -584,7 +584,7 @@ fn validate_email(email: &str) -> AppResult<()> {
     if email.is_empty() {
         return Err(AppError::BadRequest("email must not be empty".into()));
     }
-    if email.len() > 254 {
+    if crate::text::byte_len(email) > 254 {
         return Err(AppError::BadRequest(
             "email must be at most 254 characters".into(),
         ));
@@ -595,7 +595,11 @@ fn validate_email(email: &str) -> AppResult<()> {
             "email must contain exactly one '@' character".into(),
         ));
     }
-    let (local, domain) = email.split_once('@').unwrap();
+    let Some((local, domain)) = email.split_once('@') else {
+        return Err(AppError::BadRequest(
+            "email must contain exactly one '@' character".into(),
+        ));
+    };
     if local.is_empty() {
         return Err(AppError::BadRequest(
             "email local part (before '@') must not be empty".into(),

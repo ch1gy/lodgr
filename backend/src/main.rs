@@ -1,3 +1,15 @@
+#![deny(
+    clippy::allow_attributes,
+    clippy::allow_attributes_without_reason,
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::string_slice,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::cast_possible_wrap,
+    clippy::disallowed_methods
+)]
 // All modules live in lib.rs so integration tests can import them.
 use backend::{auth, crypto, db, email, routes, services, tasks};
 use backend::{
@@ -122,10 +134,10 @@ async fn main() -> anyhow::Result<()> {
     let enc_key: EncryptionKey = {
         let passphrase = zeroize::Zeroizing::new(
             std::env::var("ENCRYPTION_PASSPHRASE")
-                .unwrap_or_else(|_| panic!("FATAL: ENCRYPTION_PASSPHRASE not set")),
+                .map_err(|_| anyhow::anyhow!("FATAL: ENCRYPTION_PASSPHRASE not set"))?,
         );
         let salt_hex = std::env::var("ENCRYPTION_SALT")
-            .unwrap_or_else(|_| panic!("FATAL: ENCRYPTION_SALT not set"));
+            .map_err(|_| anyhow::anyhow!("FATAL: ENCRYPTION_SALT not set"))?;
         tracing::info!("Deriving encryption key — this may take a moment…");
         let raw = crypto::derive_key(&passphrase, &salt_hex)?;
         tracing::info!("Encryption key ready.");

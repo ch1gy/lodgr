@@ -45,3 +45,9 @@ fn hex_decode_fails_on_odd_length_input() {
     let odd_nonce = "abc"; // 3 chars — odd length
     assert!(crypto::decrypt(&key, odd_nonce, "deadbeef").is_err());
 }
+
+#[test]
+fn derive_key_rejects_a_non_ascii_salt_instead_of_panicking() {
+    let err = crypto::derive_key("p", "a\u{e9}b").unwrap_err();
+    assert!(err.to_string().contains("not valid hex"), "{err}");
+}

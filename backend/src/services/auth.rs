@@ -23,6 +23,7 @@ use crate::{
 /// Failed-attempt count at which an account is permanently locked.
 /// Must stay in sync with the `_ =>` arm of `compute_locked_until`.
 pub const PERMANENT_LOCKOUT_THRESHOLD: i64 = 9;
+const PERMANENT_LOCK_SENTINEL: &str = "9999-01-01T00:00:00+00:00";
 
 /// Maximum number of concurrent refresh-token sessions per user.
 const MAX_SESSIONS_PER_USER: i64 = 10;
@@ -202,7 +203,12 @@ pub async fn login(
                 let retry_after_secs = if user.failed_attempts >= PERMANENT_LOCKOUT_THRESHOLD {
                     None // permanent
                 } else {
-                    Some((locked_until - Utc::now()).num_seconds().max(0) as u64)
+                    Some(
+                        (locked_until - Utc::now())
+                            .num_seconds()
+                            .max(0)
+                            .unsigned_abs(),
+                    )
                 };
                 tracing::warn!(
                     email = %email,
@@ -420,10 +426,7 @@ fn compute_locked_until(failed_attempts: i64) -> Option<String> {
         6 => now + chrono::Duration::minutes(5),
         7 => now + chrono::Duration::minutes(15),
         8 => now + chrono::Duration::hours(1),
-        // 9+ → permanent: use a sentinel far-future date.
-        _ => chrono::DateTime::parse_from_rfc3339("9999-01-01T00:00:00+00:00")
-            .unwrap()
-            .with_timezone(&Utc),
+        _ => return Some(PERMANENT_LOCK_SENTINEL.to_owned()),
     };
     Some(until.to_rfc3339())
 }

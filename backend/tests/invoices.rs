@@ -256,7 +256,7 @@ async fn create_invoice_without_tax_rate_defaults_to_zero() {
 
 #[test]
 fn compute_totals_subtotal_1000_at_8_1_percent() {
-    let (vat, grand) = compute_totals(1000, 8.1);
+    let (vat, grand) = compute_totals(1000, 8.1).unwrap();
     assert_eq!(vat, 81);
     assert_eq!(grand, 1081);
 }
@@ -264,14 +264,14 @@ fn compute_totals_subtotal_1000_at_8_1_percent() {
 #[test]
 fn compute_totals_subtotal_999_at_16_percent() {
     // 999 * 0.16 = 159.84 — rounds to 160
-    let (vat, grand) = compute_totals(999, 16.0);
+    let (vat, grand) = compute_totals(999, 16.0).unwrap();
     assert_eq!(vat, 160);
     assert_eq!(grand, 1159);
 }
 
 #[test]
 fn compute_totals_zero_rate_returns_no_vat() {
-    let (vat, grand) = compute_totals(5000, 0.0);
+    let (vat, grand) = compute_totals(5000, 0.0).unwrap();
     assert_eq!(vat, 0);
     assert_eq!(grand, 5000);
 }
@@ -328,7 +328,7 @@ fn render_html_contains_vat_row_when_rate_set() {
         sub_client_name: None,
     };
 
-    let html = backend::routes::invoices::render_invoice_html_pub(&inv, &desk);
+    let html = backend::routes::invoices::render_invoice_html_pub(&inv, &desk).unwrap();
     assert!(html.contains("VAT (16%)"), "HTML must contain VAT label");
     assert!(html.contains("1,600"), "HTML must show VAT amount 1600");
     assert!(html.contains("11,600"), "HTML must show grand total 11600");
@@ -386,7 +386,7 @@ fn render_html_no_vat_row_when_rate_zero() {
         sub_client_name: None,
     };
 
-    let html = backend::routes::invoices::render_invoice_html_pub(&inv, &desk);
+    let html = backend::routes::invoices::render_invoice_html_pub(&inv, &desk).unwrap();
     // Match the VAT row itself: a bare "VAT" could also occur by chance inside
     // the base64 font data embedded in the page.
     assert!(

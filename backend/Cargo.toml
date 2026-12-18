@@ -4,6 +4,9 @@ version = "0.1.0"
 edition = "2021"
 license = "AGPL-3.0-only"
 
+[lints.clippy]
+disallowed_methods = "allow"
+
 [dependencies]
 axum           = { version = "0.7", features = ["multipart"] }
 tokio          = { version = "1",   features = ["rt-multi-thread", "net", "time", "sync", "io-util", "fs", "macros", "process", "signal"] }

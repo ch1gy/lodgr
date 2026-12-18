@@ -81,18 +81,18 @@ pub async fn create(
     validate_priority(input.priority)?;
     validate_ticket_type(input.ticket_type)?;
     if let Some(cat) = input.category {
-        if cat.len() > 100 {
+        if crate::text::byte_len(cat) > 100 {
             return Err(AppError::BadRequest(
                 "category must be at most 100 characters".into(),
             ));
         }
     }
-    if input.title.is_empty() || input.title.len() > 200 {
+    if input.title.is_empty() || crate::text::byte_len(input.title) > 200 {
         return Err(AppError::BadRequest(
             "title must be 1–200 characters".into(),
         ));
     }
-    if input.description.is_empty() || input.description.len() > 50_000 {
+    if input.description.is_empty() || crate::text::byte_len(input.description) > 50_000 {
         return Err(AppError::BadRequest(
             "description must be 1–50,000 characters".into(),
         ));
@@ -311,7 +311,7 @@ pub async fn update(
         validate_ticket_type(t)?;
     }
     if let Some(Some(cat)) = f.category {
-        if cat.len() > 100 {
+        if crate::text::byte_len(cat) > 100 {
             return Err(AppError::BadRequest(
                 "category must be at most 100 characters".into(),
             ));

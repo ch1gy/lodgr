@@ -1,0 +1,7 @@
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+disallowed-methods = [
+    { path = "str::len", reason = "use text::char_len for limits people see, text::byte_len where bytes are meant" },
+    { path = "std::string::String::len", reason = "use text::char_len for limits people see, text::byte_len where bytes are meant" },
+]

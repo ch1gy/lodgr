@@ -4,10 +4,10 @@
 
 | Rule | Class (§0a) | Enforced by |
 |---|---|---|
-| Never read `data/`, `backend/data/`, `uploads/`, `backend/uploads/`, `exports/`, `backend/exports/`, `logs/`, `backend/logs/`, `.env` or `backend/.env`. | K12 | `permissions.deny` in `.claude/settings.json` |
-| Never run `cargo run`. From the repo root it loads `.env` and migrates the live database. | K12 | `permissions.deny` in `.claude/settings.json` |
+| The Read, Edit and Write tools never open `data/`, `backend/data/`, `uploads/`, `backend/uploads/`, `exports/`, `backend/exports/`, `logs/`, `backend/logs/`, `.env`, `backend/.env`, `frontend/.env*`, `_lodgr-db-backup*/` or any `*.db`, `*.db-wal` or `*.db-shm` file. | K12 | `permissions.deny` in `.claude/settings.json` for those three tools. A shell command such as `cat` or `sqlite3` is not covered: `review` |
+| Never run `cargo run` from the repo root: it loads `.env` and migrates the live database. | K12 | `permissions.deny` stops the exact command `cargo run`. `cargo r`, a different spelling, or starting the built binary is not covered: `review` |
 | Pushing asks for approval. | K12 | `permissions.ask` in `.claude/settings.json` |
-| Only the Markdown files in `scripts/markdown-allowlist.txt` exist. | K9 | `.claude/hooks/markdown-allowlist.mjs`, `scripts/check-markdown-allowlist.mjs`, the `repo-checks` CI job |
+| Only the Markdown files in `scripts/markdown-allowlist.txt` exist. Agents do not edit that file. | K9 | `.claude/hooks/markdown-allowlist.mjs`, `scripts/check-markdown-allowlist.mjs`, the `repo-checks` CI job |
 | `cargo audit` runs with no `--ignore`. | K1 | the `cargo audit` step in `.github/workflows/ci.yml` |
 | Every bug fix ships a test that fails without the fix. | K10 | review |
 | A change to behaviour that `README.md`, `docs/PRIVACY-NOTICE.md` or `docs/INCIDENT-RESPONSE.md` describes also corrects that text. | K9 | review |

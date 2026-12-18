@@ -11,7 +11,26 @@
       "Read(./backend/logs/**)",
       "Read(./.env)",
       "Read(./backend/.env)",
-      "Bash(cargo run:*)"
+      "Bash(cargo run:*)",
+      "Read(./frontend/.env*)",
+      "Read(./_lodgr-db-backup*/**)",
+      "Read(**/*.db)",
+      "Read(**/*.db-wal)",
+      "Read(**/*.db-shm)",
+      "Edit(./.env)",
+      "Edit(./backend/.env)",
+      "Edit(./frontend/.env*)",
+      "Edit(./_lodgr-db-backup*/**)",
+      "Edit(**/*.db)",
+      "Edit(**/*.db-wal)",
+      "Edit(**/*.db-shm)",
+      "Write(./.env)",
+      "Write(./backend/.env)",
+      "Write(./frontend/.env*)",
+      "Write(./_lodgr-db-backup*/**)",
+      "Write(**/*.db)",
+      "Write(**/*.db-wal)",
+      "Write(**/*.db-shm)"
     ],
     "ask": [
       "Bash(git push:*)"
@@ -24,7 +43,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/markdown-allowlist.mjs"
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/markdown-allowlist.mjs\""
           }
         ]
       }

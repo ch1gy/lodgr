@@ -13,7 +13,7 @@ const allowed = readFileSync(path.join(here, 'markdown-allowlist.txt'), 'utf8')
 
 const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' })
   .split('\0')
-  .filter((file) => /\.md$/i.test(file));
+  .filter((file) => /\.(md|markdown|mdx)$/i.test(file));
 
 const extras = tracked.filter((file) => !allowed.includes(file));
 const missing = allowed.filter((file) => !tracked.includes(file));

@@ -5,20 +5,27 @@
 
 .list {
   position: relative;
-  display: flex;
-  gap: var(--space-5);
-  border-bottom: var(--border-width) solid var(--color-border);
+  display: inline-flex;
+  align-self: flex-start;
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-sunken);
 }
 
 .tab {
-  min-height: var(--control-h-md);
-  padding: 0 var(--space-2);
+  position: relative;
+  z-index: var(--z-sticky);
+  min-height: var(--control-h-sm);
+  padding: 0 var(--space-5);
   border: 0;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--color-text-muted);
   font-family: var(--font-text);
   font-size: var(--text-md);
+  font-weight: var(--weight-medium);
   cursor: pointer;
+  transition: color var(--dur-1) var(--ease-out);
 }
 
 @media (pointer: coarse) {
@@ -33,7 +40,6 @@
 
 .tab[data-active] {
   color: var(--color-text);
-  font-weight: var(--weight-medium);
 }
 
 .tab:focus-visible {
@@ -43,11 +49,13 @@
 
 .indicator {
   position: absolute;
-  bottom: 0;
+  top: var(--active-tab-top);
   left: var(--active-tab-left);
   width: var(--active-tab-width);
-  height: var(--border-width-strong);
-  background-color: var(--color-accent);
+  height: var(--active-tab-height);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-1);
   transition:
     left var(--dur-2) var(--ease-out),
     width var(--dur-2) var(--ease-out);

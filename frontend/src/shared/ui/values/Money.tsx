@@ -4,7 +4,7 @@ import styles from './Money.module.css';
 export interface MoneyProps {
   amount: number;
   currency: string;
-  size: 'sm' | 'md' | 'lg' | 'display';
+  size: 'sm' | 'md' | 'lg' | 'xl' | 'display';
   tone?: 'default' | 'muted' | 'struck';
 }
 

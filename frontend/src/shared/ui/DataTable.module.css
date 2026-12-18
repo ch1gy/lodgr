@@ -24,8 +24,9 @@
 }
 
 .th {
+  height: calc(var(--space-10) - var(--space-2));
   padding: var(--space-3) var(--space-4);
-  border-bottom: var(--border-width-strong) solid var(--color-border-strong);
+  border-bottom: var(--border-width) solid var(--color-border);
   color: var(--color-text-muted);
   font-weight: var(--weight-medium);
   text-align: start;
@@ -110,7 +111,7 @@
 }
 
 .toggle[aria-expanded="true"] .chevron {
-  transform: rotate(90deg);
+  transform: rotate(180deg);
 }
 
 .chevron {
@@ -123,7 +124,7 @@
 
 .detail {
   padding: var(--space-5);
-  background-color: var(--color-surface-raised);
+  background-color: var(--color-surface-sunken);
   border-bottom: var(--border-width) solid var(--color-border);
 }
 

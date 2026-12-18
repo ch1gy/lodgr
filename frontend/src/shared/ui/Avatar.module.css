@@ -4,9 +4,10 @@
   justify-content: center;
   flex-shrink: 0;
   border-radius: var(--radius-pill);
-  background-color: var(--color-text);
-  color: var(--color-bg);
-  font-family: var(--font-data);
+  background-color: var(--color-highlight);
+  color: var(--color-accent-text);
+  font-family: var(--font-text);
+  font-weight: var(--weight-strong);
   user-select: none;
 }
 
@@ -17,8 +18,8 @@
 }
 
 .md {
-  width: 2rem;
-  height: 2rem;
+  width: 2.5rem;
+  height: 2.5rem;
   font-size: var(--text-sm);
 }
 

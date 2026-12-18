@@ -8,7 +8,7 @@ import {
   type ExpandedState,
   type SortingState,
 } from '@tanstack/react-table';
-import { ArrowDown, ArrowUp, ChevronRight } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronDown } from 'lucide-react';
 import { Skeleton } from './Skeleton';
 import { VisuallyHidden } from './VisuallyHidden';
 import { cx } from './cx';
@@ -34,6 +34,7 @@ export interface DataTableExpandable<T extends object> {
   renderDetail: (row: T) => ReactNode;
   label: (row: T) => string;
   mode: 'inline' | 'panel';
+  toggleColumnId?: string;
 }
 
 export interface DataTableProps<T extends object> {
@@ -46,6 +47,7 @@ export interface DataTableProps<T extends object> {
   onSortChange?: (sort: DataTableSort | null) => void;
   empty: ReactNode;
   loading: boolean;
+  loadingRows?: number;
   error?: ReactNode;
   className?: string;
 }
@@ -60,6 +62,7 @@ export function DataTable<T extends object>({
   onSortChange,
   empty,
   loading,
+  loadingRows = 6,
   error,
   className,
 }: DataTableProps<T>) {
@@ -142,6 +145,8 @@ export function DataTable<T extends object>({
                         {c.header}
                         {active && (active.direction === 'asc' ? <ArrowUp className={styles.icon} /> : <ArrowDown className={styles.icon} />)}
                       </button>
+                    ) : c.id === expandable?.toggleColumnId ? (
+                      <VisuallyHidden>{c.header}</VisuallyHidden>
                     ) : (
                       c.header
                     )}
@@ -156,7 +161,7 @@ export function DataTable<T extends object>({
                 <td colSpan={colSpan}>{error}</td>
               </tr>
             ) : loading ? (
-              [0, 1, 2].map((i) => (
+              Array.from({ length: loadingRows }, (_, i) => (
                 <tr key={i} className={styles.row}>
                   {columns.map((c) => (
                     <td key={c.id} className={styles.td}>
@@ -179,7 +184,7 @@ export function DataTable<T extends object>({
                       {row.getAllCells().map((cell, index) => (
                         <td key={cell.id} data-align={columns[index].align} className={styles.td}>
                           <div className={styles.cellInner}>
-                            {index === 0 && expandable && (
+                            {expandable && (expandable.toggleColumnId ? columns[index].id === expandable.toggleColumnId : index === 0) && (
                               <button
                                 type="button"
                                 className={styles.toggle}
@@ -188,7 +193,7 @@ export function DataTable<T extends object>({
                                 aria-label={expandable.label(row.original)}
                                 onClick={() => row.toggleExpanded()}
                               >
-                                <ChevronRight className={styles.chevron} />
+                                <ChevronDown className={styles.chevron} />
                               </button>
                             )}
                             <table.FlexRender cell={cell} />

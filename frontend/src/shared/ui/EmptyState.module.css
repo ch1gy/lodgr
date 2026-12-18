@@ -9,18 +9,24 @@
 
 .title {
   font-family: var(--font-display);
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-tight);
   color: var(--color-text);
 }
 
 .body {
   max-width: var(--measure);
   font-family: var(--font-text);
-  font-size: var(--text-md);
+  font-size: var(--text-base);
   line-height: var(--leading-body);
   color: var(--color-text-muted);
 }
 
 .action {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
   margin-top: var(--space-3);
 }

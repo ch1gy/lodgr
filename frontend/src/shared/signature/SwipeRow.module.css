@@ -1,0 +1,64 @@
+.root {
+  position: relative;
+  border-radius: var(--radius-md);
+}
+
+.root[data-enabled] {
+  overflow: hidden;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.railAck,
+.railResolve {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-7);
+  border-radius: var(--radius-md);
+  font-family: var(--font-text);
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease-out);
+}
+
+.railAck {
+  justify-content: flex-start;
+  background-color: var(--color-caution);
+  color: var(--color-surface);
+}
+
+.railResolve {
+  justify-content: flex-end;
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.root[data-direction="right"] .railAck,
+.root[data-direction="left"] .railResolve {
+  opacity: 1;
+}
+
+.surface {
+  position: relative;
+  z-index: var(--z-sticky);
+  background-color: var(--color-bg);
+  border-radius: var(--radius-md);
+  transform: translateX(var(--swipe-x, 0));
+}
+
+.surface[data-state="settling"] {
+  transition:
+    transform var(--dur-3) var(--ease-emphasis),
+    opacity var(--dur-3) var(--ease-out);
+}
+
+.surface[data-state="gone"] {
+  transform: translateX(-110%);
+  opacity: 0;
+  transition:
+    transform var(--dur-3) var(--ease-in-out),
+    opacity var(--dur-3) var(--ease-out);
+}

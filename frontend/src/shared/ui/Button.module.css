@@ -5,7 +5,7 @@
   justify-content: center;
   box-sizing: border-box;
   border: var(--border-width) solid transparent;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   font-family: var(--font-text);
   font-weight: var(--weight-medium);
   line-height: var(--leading-tight);
@@ -105,12 +105,13 @@
 .danger {
   background-color: var(--color-danger);
   border-color: var(--color-danger);
-  color: var(--color-bg);
+  color: var(--color-on-accent);
 }
 
 .danger:hover:not(:disabled) {
   background-color: var(--color-text);
   border-color: var(--color-text);
+  color: var(--color-bg);
 }
 
 .root:disabled {

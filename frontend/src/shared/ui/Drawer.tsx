@@ -15,12 +15,13 @@ export interface DrawerProps {
   onOpenChange: (open: boolean) => void;
   snapPoints?: Array<number | string>;
   footer?: ReactNode;
+  tall?: boolean;
   children?: ReactNode;
 }
 
 const SWIPE = { bottom: 'down', left: 'left', right: 'right' } as const;
 
-export function Drawer({ title, description, side = 'right', open, onOpenChange, snapPoints, footer, children }: DrawerProps) {
+export function Drawer({ title, description, side = 'right', open, onOpenChange, snapPoints, footer, tall = false, children }: DrawerProps) {
   return (
     <BaseDrawer.Root
       open={open}
@@ -31,7 +32,7 @@ export function Drawer({ title, description, side = 'right', open, onOpenChange,
       <BaseDrawer.Portal>
         <BaseDrawer.Backdrop className={styles.backdrop} />
         <BaseDrawer.Viewport className={cx(styles.viewport, styles[`viewport-${side}`])}>
-          <BaseDrawer.Popup className={cx(styles.popup, styles[side])}>
+          <BaseDrawer.Popup className={cx(styles.popup, styles[side], tall && styles.tall)}>
             <BaseDrawer.Content className={styles.content}>
               <div className={styles.header}>
                 <BaseDrawer.Title className={styles.title}>{title}</BaseDrawer.Title>

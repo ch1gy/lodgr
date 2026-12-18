@@ -1,0 +1,16 @@
+.hints {
+  display: flex;
+  gap: var(--space-6);
+  padding: var(--space-4) var(--space-6);
+  border-top: var(--border-width) solid var(--color-border);
+  background-color: var(--color-surface-sunken);
+}
+
+.hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-muted);
+  font-family: var(--font-text);
+  font-size: var(--text-sm);
+}

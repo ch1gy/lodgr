@@ -6,9 +6,9 @@
 
 .label {
   font-family: var(--font-text);
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   font-weight: var(--weight-medium);
-  color: var(--color-text);
+  color: var(--color-text-muted);
 }
 
 .hidden {

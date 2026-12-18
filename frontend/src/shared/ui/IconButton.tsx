@@ -11,15 +11,16 @@ export interface IconButtonProps
   label: string;
   variant?: ButtonVariant;
   size?: ButtonSize;
+  shortcut?: string[];
   className?: string;
 }
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  { icon: Icon, label, variant = 'ghost', size = 'md', type = 'button', className, ...rest },
+  { icon: Icon, label, variant = 'ghost', size = 'md', type = 'button', shortcut, className, ...rest },
   ref,
 ) {
   return (
-    <Tooltip content={label}>
+    <Tooltip content={label} shortcut={shortcut}>
       <BaseButton
         {...rest}
         ref={ref}

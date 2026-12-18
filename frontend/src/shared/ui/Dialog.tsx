@@ -16,6 +16,7 @@ export interface DialogProps {
   onOpenChange: (open: boolean) => void;
   size?: 'sm' | 'md' | 'lg';
   dirty?: boolean;
+  hideTitle?: boolean;
   footer?: ReactNode;
   initialFocus?: ComponentProps<typeof BaseDialog.Popup>['initialFocus'];
   children?: ReactNode;
@@ -28,6 +29,7 @@ export function Dialog({
   onOpenChange,
   size = 'md',
   dirty = false,
+  hideTitle = false,
   footer,
   initialFocus,
   children,
@@ -64,10 +66,10 @@ export function Dialog({
           <BaseDialog.Portal>
             <BaseDialog.Backdrop className={styles.backdrop} />
             <BaseDialog.Viewport className={styles.viewport}>
-              <BaseDialog.Popup className={cx(styles.popup, styles[size])} initialFocus={initialFocus}>
-                <div className={styles.header}>
+              <BaseDialog.Popup className={cx(styles.popup, styles[size], hideTitle && styles.bare)} initialFocus={initialFocus}>
+                <div className={hideTitle ? styles.hiddenHeader : styles.header}>
                   <BaseDialog.Title className={styles.title}>{title}</BaseDialog.Title>
-                  <BaseDialog.Close render={<IconButton icon={X} label="Close" size="sm" />} />
+                  {!hideTitle && <BaseDialog.Close render={<IconButton icon={X} label="Close" size="sm" />} />}
                 </div>
                 {description && <BaseDialog.Description className={styles.description}>{description}</BaseDialog.Description>}
                 <div className={styles.body}>{children}</div>

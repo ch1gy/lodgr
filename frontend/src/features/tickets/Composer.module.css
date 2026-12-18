@@ -1,0 +1,39 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-top: var(--border-width) solid var(--color-border-strong);
+  background-color: var(--color-surface);
+}
+
+.root[data-mode="note"] {
+  background-color: var(--color-note);
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.hintKeys {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .hintKeys {
+    display: inline-flex;
+  }
+}

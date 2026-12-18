@@ -1,0 +1,128 @@
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  background-color: var(--color-surface);
+}
+
+.filters,
+.bulk {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: calc(var(--space-9) + var(--space-3));
+  padding: var(--space-3) var(--space-5);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.filters {
+  overflow-x: auto;
+}
+
+.filterBar {
+  flex-wrap: nowrap;
+}
+
+.bulk {
+  background-color: var(--color-highlight);
+}
+
+.bulkCount {
+  margin-right: auto;
+  font-weight: var(--weight-medium);
+  font-size: var(--text-md);
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.search {
+  flex: 1;
+  min-width: 0;
+}
+
+.sort {
+  flex-shrink: 0;
+  width: calc(var(--space-12) + var(--space-9));
+}
+
+.new {
+  flex-shrink: 0;
+}
+
+.scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.rows,
+.skeletons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slot {
+  list-style: none;
+}
+
+.skeleton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--row-h);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: var(--border-width) solid var(--color-border);
+  list-style: none;
+}
+
+.skeletonText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.arrived {
+  position: sticky;
+  top: var(--space-3);
+  z-index: var(--z-sticky);
+  display: flex;
+  justify-content: center;
+  height: 0;
+  overflow: visible;
+}
+
+.pill {
+  box-shadow: var(--shadow-2);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.range {
+  margin-right: auto;
+  color: var(--color-text-muted);
+  font-family: var(--font-data);
+  font-size: var(--text-sm);
+  font-variant-numeric: var(--numeric);
+}
+
+@media (min-width: 768px) {
+  .sort {
+    width: var(--space-12);
+  }
+}

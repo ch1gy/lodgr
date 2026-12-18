@@ -1,0 +1,28 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-transform: capitalize;
+}
+
+.bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: var(--space-1);
+  height: var(--space-5);
+}
+
+.bar {
+  width: var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-border-strong);
+}
+
+.bar:nth-child(1) { height: 25%; }
+.bar:nth-child(2) { height: 50%; }
+.bar:nth-child(3) { height: 75%; }
+.bar:nth-child(4) { height: 100%; }
+
+.bar[data-on] {
+  background-color: var(--color-text);
+}

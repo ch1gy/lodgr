@@ -18,6 +18,7 @@ import type { Client, SubClient, TicketPriority, TicketType } from '../api/types
 import { useAuth } from '../auth/AuthContext';
 
 import '../styles/v2.css';
+import '../styles/segmented.css';
 import '../styles/filing.css';
 import { sfx } from '../utils/sfx';
 import { extractApiError } from '../utils/format';

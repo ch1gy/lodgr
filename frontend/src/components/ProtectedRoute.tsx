@@ -27,17 +27,15 @@ export function ProtectedRoute({ children, deskOnly = false }: Props) {
       <div
         style={{
           minHeight: '100vh',
-          background: '#f2ede4',
-          color: '#6a6560',
+          background: 'var(--color-bg)',
+          color: 'var(--color-text-muted)',
           display: 'grid',
           placeItems: 'center',
-          fontFamily: '"DM Mono", monospace',
-          fontSize: 11,
-          letterSpacing: '.18em',
-          textTransform: 'uppercase',
+          fontFamily: 'var(--font-data)',
+          fontSize: 'var(--text-sm)',
         }}
       >
-        — Lodgr · loading the desk —
+        Loading the desk
       </div>
     );
   }

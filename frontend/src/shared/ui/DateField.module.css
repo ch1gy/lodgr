@@ -1,0 +1,27 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.positioner {
+  z-index: var(--z-popover);
+}
+
+.popup {
+  --rdp-accent-color: var(--color-accent);
+  --rdp-accent-background-color: var(--color-surface-sunken);
+  --rdp-today-color: var(--color-accent-text);
+  box-sizing: border-box;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text);
+  font-family: var(--font-text);
+  box-shadow: var(--shadow-2);
+}
+
+.popup:focus-visible {
+  outline: var(--focus-width) solid transparent;
+}

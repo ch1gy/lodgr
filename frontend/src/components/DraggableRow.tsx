@@ -10,7 +10,7 @@
 import { ReactNode, useCallback, useEffect, useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { tickets as ticketsApi } from '../api/tickets';
-import { useToast } from './Toast';
+import { toast } from '../shared/ui/toast';
 import { sfx } from '../utils/sfx';
 
 const RESISTANCE = 0.2;
@@ -36,7 +36,6 @@ export function DraggableRow({ id, status, children }: Props) {
   // The element holding pointer capture while a horizontal swipe is in progress.
   const captured    = useRef<{ el: HTMLDivElement; pointerId: number } | null>(null);
 
-  const { show } = useToast();
   const qc = useQueryClient();
 
   const ackMut = useMutation({
@@ -124,7 +123,7 @@ export function DraggableRow({ id, status, children }: Props) {
       ackMut.mutate();
       sfx.ack();
       navigator.vibrate?.(8);
-      show('Acknowledged ✓');
+      toast.show({ title: 'Acknowledged ✓' });
 
     } else if (dx < -thr && status !== 'closed') {
       // Resolve — fling left, delay API call so Undo can cancel it
@@ -146,7 +145,7 @@ export function DraggableRow({ id, status, children }: Props) {
 
       sfx.file();
       navigator.vibrate?.([16, 50, 16]);
-      show('Ticket resolved', { undo });
+      toast.show({ title: 'Ticket resolved', action: { label: 'Undo', onClick: undo } });
 
       // Fire the API call just before the toast auto-dismisses
       closeTimer.current = setTimeout(() => {
@@ -157,7 +156,7 @@ export function DraggableRow({ id, status, children }: Props) {
       // No action — snap back
       setTranslate(0, true);
     }
-  }, [status, ackMut, closeMut, show, setTranslate]);
+  }, [status, ackMut, closeMut, setTranslate]);
 
   const onClick = useCallback((e: React.MouseEvent) => {
     // If the pointer moved during drag, block navigation

@@ -1,0 +1,25 @@
+.root {
+  display: block;
+  width: var(--sk-w);
+  height: var(--sk-h);
+  background-color: var(--color-surface-sunken);
+  animation: pulse calc(var(--dur-reveal) * 3) var(--ease-in-out) infinite;
+}
+
+.line {
+  border-radius: var(--radius-sm);
+}
+
+.block {
+  border-radius: var(--radius-md);
+}
+
+.circle {
+  border-radius: var(--radius-pill);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}

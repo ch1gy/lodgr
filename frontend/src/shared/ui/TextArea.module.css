@@ -1,0 +1,8 @@
+.area {
+  resize: none;
+  padding: var(--space-3) var(--space-4);
+  min-height: calc(var(--min-rows) * 1lh + var(--space-5));
+  max-height: calc(var(--max-rows) * 1lh + var(--space-5));
+  height: var(--ta-height, auto);
+  overflow-y: auto;
+}

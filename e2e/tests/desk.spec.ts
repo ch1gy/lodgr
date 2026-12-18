@@ -342,7 +342,7 @@ test.describe.serial('desk workflow', () => {
     if (outcome) {
       expect((await readDownload(outcome)).subarray(0, 4).toString()).toBe('%PDF');
     }
-    await expect(page.locator('.lg-toast.is-error')).toHaveCount(0);
+    await expect(page.getByTestId('toast').and(page.locator('[data-tone="error"]'))).toHaveCount(0);
     await popup.close().catch(() => {});
   });
 

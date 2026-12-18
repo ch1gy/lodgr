@@ -1,0 +1,30 @@
+.positioner {
+  z-index: var(--z-popover);
+}
+
+.popup {
+  box-sizing: border-box;
+  max-width: 100vw;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text);
+  font-family: var(--font-text);
+  font-size: var(--text-md);
+  box-shadow: var(--shadow-2);
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+
+.popup:focus-visible {
+  outline: var(--focus-width) solid transparent;
+}
+
+.popup[data-starting-style],
+.popup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.98);
+}

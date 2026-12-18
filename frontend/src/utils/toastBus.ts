@@ -1,5 +1,4 @@
-// A tiny emitter so code outside React (the QueryClient's global error handler)
-// can raise a toast. ToastProvider subscribes while it is mounted.
+import { toast } from '../shared/ui/toast';
 
 export interface ToastRequest {
   text: string;
@@ -12,9 +11,12 @@ const listeners = new Set<Listener>();
 
 export function subscribeToasts(fn: Listener): () => void {
   listeners.add(fn);
-  return () => { listeners.delete(fn); };
+  return () => {
+    listeners.delete(fn);
+  };
 }
 
 export function emitToast(t: ToastRequest): void {
+  toast.show({ title: t.text, tone: t.kind });
   listeners.forEach((fn) => fn(t));
 }

@@ -1,0 +1,53 @@
+.root {
+  --badge: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid color-mix(in srgb, var(--badge) 45%, transparent);
+  border-radius: var(--radius-sm);
+  --badge-tint: color-mix(in srgb, var(--badge) 10%, var(--color-surface));
+  background-color: var(--badge-tint);
+  color: var(--badge);
+  font-family: var(--font-data);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  white-space: nowrap;
+}
+
+.root[data-kind="ticket"][data-status="open"] {
+  --badge: var(--status-open);
+}
+
+.root[data-kind="ticket"][data-status="acknowledged"] {
+  --badge: var(--status-acknowledged);
+}
+
+.root[data-kind="ticket"][data-status="pending"] {
+  --badge: var(--status-pending);
+}
+
+.root[data-kind="ticket"][data-status="closed"] {
+  --badge: var(--status-closed);
+}
+
+.root[data-kind="invoice"][data-status="draft"] {
+  --badge: var(--invoice-draft);
+}
+
+.root[data-kind="invoice"][data-status="sent"] {
+  --badge: var(--invoice-sent);
+}
+
+.root[data-kind="invoice"][data-status="paid"] {
+  --badge: var(--invoice-paid);
+}
+
+.root[data-kind="invoice"][data-status="void"] {
+  --badge: var(--invoice-void);
+}
+
+.icon {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}

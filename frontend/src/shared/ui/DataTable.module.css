@@ -1,0 +1,139 @@
+.layout {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+.scroll {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-family: var(--font-text);
+  font-size: var(--text-md);
+  color: var(--color-text);
+}
+
+.col {
+  width: var(--col-w);
+}
+
+.th {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-width-strong) solid var(--color-border-strong);
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+  text-align: start;
+}
+
+.th[data-align="end"],
+.td[data-align="end"] {
+  text-align: end;
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sortButton:focus-visible,
+.toggle:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.icon,
+.chevron {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.row {
+  min-height: var(--row-h);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.row:hover {
+  background-color: var(--color-surface-raised);
+}
+
+.row[data-expanded] {
+  background-color: var(--color-surface-raised);
+}
+
+.td {
+  height: var(--row-h-mobile);
+  padding: var(--space-3) var(--space-4);
+  vertical-align: middle;
+  font-variant-numeric: var(--numeric);
+}
+
+@media (min-width: 768px) {
+  .td {
+    height: var(--row-h);
+  }
+}
+
+.cellInner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.td[data-align="end"] .cellInner {
+  justify-content: flex-end;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.toggle[aria-expanded="true"] .chevron {
+  transform: rotate(90deg);
+}
+
+.chevron {
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+.detailRow[hidden] {
+  display: none;
+}
+
+.detail {
+  padding: var(--space-5);
+  background-color: var(--color-surface-raised);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.panel {
+  flex: 0 0 var(--pane-w);
+  box-sizing: border-box;
+  max-width: 50%;
+  padding: var(--space-5);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-raised);
+  box-shadow: var(--shadow-1);
+}

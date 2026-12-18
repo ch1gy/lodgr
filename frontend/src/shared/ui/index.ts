@@ -2,6 +2,8 @@ export { Avatar } from './Avatar';
 export { Button } from './Button';
 export { Checkbox } from './Checkbox';
 export { Combobox } from './Combobox';
+export { CommandDialog } from './CommandDialog';
+export type { CommandGroup, CommandItem } from './CommandDialog';
 export { ConfirmDialog } from './ConfirmDialog';
 export { DataTable } from './DataTable';
 export type { DataTableColumn, DataTableSort } from './DataTable';

@@ -10,6 +10,7 @@ import {
   Avatar,
   Checkbox,
   Combobox,
+  CommandDialog,
   ConfirmDialog,
   DataTable,
   DateField,
@@ -159,6 +160,23 @@ describe('CSP: no <style> elements under the app providers', () => {
       ),
       async () => {},
       /Invoices/,
+    ],
+    [
+      'CommandDialog',
+      () => (
+        <CommandDialog
+          title="Command palette"
+          open
+          onOpenChange={() => {}}
+          query=""
+          onQueryChange={() => {}}
+          placeholder="Search"
+          groups={[{ value: 'Actions', items: [{ id: 'a', label: 'Switch theme', onSelect: () => {} }] }]}
+          emptyText={() => 'none'}
+        />
+      ),
+      async () => {},
+      /Switch theme/,
     ],
     [
       'Popover',

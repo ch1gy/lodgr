@@ -51,6 +51,16 @@ export interface DataTableProps<T extends object> {
   className?: string;
 }
 
+function DetailReveal({ children }: { children: ReactNode }) {
+  return (
+    <div className={styles.reveal}>
+      <div className={styles.revealInner}>
+        <div className={styles.revealPad}>{children}</div>
+      </div>
+    </div>
+  );
+}
+
 export function DataTable<T extends object>({
   caption,
   columns,
@@ -203,11 +213,7 @@ export function DataTable<T extends object>({
                       <tr id={detailId} hidden={!isOpen} className={styles.detailRow}>
                         {isOpen && (
                           <td colSpan={colSpan} className={styles.detail}>
-                            <div className={styles.reveal}>
-                              <div className={styles.revealInner}>
-                                <div className={styles.revealPad}>{expandable.renderDetail(row.original)}</div>
-                              </div>
-                            </div>
+                            <DetailReveal>{expandable.renderDetail(row.original)}</DetailReveal>
                           </td>
                         )}
                       </tr>

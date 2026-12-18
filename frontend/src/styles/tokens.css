@@ -1,63 +1,63 @@
 :root {
   color-scheme: light;
 
-  --color-bg: #f2ede4;
-  --color-surface: #f2ede4;
-  --color-surface-raised: #f8f4ed;
-  --color-surface-sunken: #ece6db;
-  --color-text: #0d0d0d;
-  --color-text-muted: #625d58;
-  --color-text-faint: #8a847c;
-  --color-border: #c8c2b8;
-  --color-border-strong: #857f76;
-  --color-accent: #c8322a;
-  --color-accent-hover: #a8271f;
-  --color-on-accent: #f2ede4;
-  --color-accent-text: #b02a22;
-  --color-focus: #0d0d0d;
-  --color-positive: #456341;
-  --color-caution: #6f5210;
-  --color-neutral: #526074;
-  --color-danger: #b02a22;
-  --color-highlight: #ebe1ce;
-  --color-note: #ede5d5;
-  --color-scrim: #0a090873;
+  --color-bg: #F3F4F0;
+  --color-surface: #FFFFFF;
+  --color-surface-raised: #FFFFFF;
+  --color-surface-sunken: #E7E9E3;
+  --color-text: #1A1E29;
+  --color-text-muted: #525968;
+  --color-text-faint: #80879A;
+  --color-border: #DADDE3;
+  --color-border-strong: #878D9C;
+  --color-accent: #2B3FC7;
+  --color-accent-hover: #2233A6;
+  --color-on-accent: #FFFFFF;
+  --color-accent-text: #2B3FC7;
+  --color-focus: #2B3FC7;
+  --color-positive: #1C7550;
+  --color-caution: #8A6100;
+  --color-neutral: #525968;
+  --color-danger: #BE3229;
+  --color-highlight: #E6E9FB;
+  --color-note: #FAF0D9;
+  --color-scrim: #1A1E2973;
 
   --status-open: var(--color-accent-text);
   --status-acknowledged: var(--color-caution);
   --status-pending: var(--color-neutral);
   --status-closed: var(--color-text-muted);
-  --invoice-draft: var(--color-text-muted);
-  --invoice-sent: var(--color-neutral);
+  --invoice-draft: var(--color-neutral);
+  --invoice-sent: var(--color-accent-text);
   --invoice-paid: var(--color-positive);
   --invoice-void: var(--color-text-muted);
   --sla-ok: var(--color-text-muted);
   --sla-warn: var(--color-caution);
   --sla-hot: var(--color-danger);
-  --sla-over-fill: var(--color-text);
-  --sla-over-text: var(--color-bg);
+  --sla-over-fill: var(--color-danger);
+  --sla-over-text: var(--color-on-accent);
 
-  --font-display: 'DM Serif Display', Georgia, serif;
-  --font-text: 'Archivo Narrow', sans-serif;
-  --font-data: 'DM Mono', 'Courier New', monospace;
+  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', system-ui, sans-serif;
+  --font-text: 'Figtree Variable', system-ui, sans-serif;
+  --font-data: 'Figtree Variable', system-ui, sans-serif;
 
-  --text-xs: 0.625rem;
-  --text-sm: 0.75rem;
-  --text-md: 0.875rem;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 0.9375rem;
   --text-base: 1rem;
   --text-lg: 1.25rem;
-  --text-xl: 1.625rem;
-  --text-2xl: 2.125rem;
-  --text-display: 3.5rem;
-  --text-money: 1.75rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
+  --text-display: 2.5rem;
+  --text-money: 3.5rem;
 
   --leading-tight: 1.15;
   --leading-snug: 1.35;
   --leading-body: 1.55;
 
   --weight-regular: 400;
-  --weight-medium: 500;
-  --weight-strong: 500;
+  --weight-medium: 600;
+  --weight-strong: 700;
 
   --numeric: tabular-nums lining-nums;
 
@@ -75,18 +75,18 @@
   --space-11: 64px;
   --space-12: 96px;
 
-  --row-h: 64px;
-  --row-h-mobile: 72px;
+  --row-h: 80px;
+  --row-h-mobile: 88px;
   --control-h-sm: 32px;
   --control-h-md: 40px;
   --control-h-lg: 48px;
-  --page-gutter: 40px;
-  --page-gutter-mobile: 18px;
-  --content-max: 1200px;
-  --measure: 68ch;
-  --rail-w: 232px;
-  --rail-w-collapsed: 64px;
-  --pane-w: 480px;
+  --page-gutter: 32px;
+  --page-gutter-mobile: 16px;
+  --content-max: 960px;
+  --measure: 64ch;
+  --rail-w: 320px;
+  --rail-w-collapsed: 0px;
+  --pane-w: 760px;
   --border-width: 1px;
   --border-width-strong: 2px;
   --focus-width: 2px;
@@ -95,14 +95,14 @@
   --icon-md: 20px;
   --touch-min: 44px;
 
-  --radius-sm: 0;
-  --radius-md: 2px;
-  --radius-lg: 3px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
   --radius-pill: 999px;
 
-  --shadow-1: 0 3px 10px rgba(13, 13, 13, 0.18);
-  --shadow-2: 0 6px 16px rgba(13, 13, 13, 0.12);
-  --shadow-3: 0 6px 24px rgba(13, 13, 13, 0.3);
+  --shadow-1: 0 1px 2px #1A1E290F, 0 2px 8px #1A1E290A;
+  --shadow-2: 0 12px 32px #1A1E291F;
+  --shadow-3: 0 32px 80px #1A1E2933;
 
   --z-base: 0;
   --z-sticky: 10;
@@ -113,15 +113,15 @@
   --z-popover: 60;
   --z-toast: 70;
 
-  --dur-1: 120ms;
-  --dur-2: 200ms;
+  --dur-1: 140ms;
+  --dur-2: 260ms;
   --dur-3: 320ms;
   --dur-reveal: 520ms;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-emphasis: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-emphasis: cubic-bezier(0.34, 1.3, 0.64, 1);
   --stagger-step: 40ms;
-  --stagger-max: 8;
+  --stagger-max: 6;
 
   --bp-sm: 480px;
   --bp-md: 768px;
@@ -133,31 +133,31 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --color-bg: #15110d;
-  --color-surface: #15110d;
-  --color-surface-raised: #1d1813;
-  --color-surface-sunken: #0f0c09;
-  --color-text: #ede8df;
-  --color-text-muted: #928e87;
-  --color-text-faint: #706b65;
-  --color-border: #ffffff14;
-  --color-border-strong: #706b65;
-  --color-accent: #e0564a;
-  --color-accent-hover: #ea6e63;
-  --color-on-accent: #15110d;
-  --color-accent-text: #e0564a;
-  --color-focus: #ede8df;
-  --color-positive: #74966c;
-  --color-caution: #d4a23e;
-  --color-neutral: #8a96a8;
-  --color-danger: #e0564a;
-  --color-highlight: #342815;
-  --color-note: #241d11;
-  --color-scrim: #0a090873;
+  --color-bg: #10131B;
+  --color-surface: #171B26;
+  --color-surface-raised: #1F2431;
+  --color-surface-sunken: #0A0C12;
+  --color-text: #E8EAF2;
+  --color-text-muted: #A5ACBE;
+  --color-text-faint: #727A8E;
+  --color-border: #29303F;
+  --color-border-strong: #6B7488;
+  --color-accent: #8C9BFF;
+  --color-accent-hover: #A5B1FF;
+  --color-on-accent: #10131B;
+  --color-accent-text: #A3AFFF;
+  --color-focus: #A3AFFF;
+  --color-positive: #6FD3A4;
+  --color-caution: #E3B55A;
+  --color-neutral: #A5ACBE;
+  --color-danger: #FF8A80;
+  --color-highlight: #22294A;
+  --color-note: #2A2417;
+  --color-scrim: #000000A6;
 
-  --shadow-1: 0 3px 10px rgba(0, 0, 0, 0.4);
-  --shadow-2: 0 6px 16px rgba(0, 0, 0, 0.35);
-  --shadow-3: 0 6px 24px rgba(0, 0, 0, 0.5);
+  --shadow-1: 0 1px 2px #0000004D, 0 2px 8px #0000004D;
+  --shadow-2: 0 12px 32px #00000080;
+  --shadow-3: 0 32px 80px #00000099;
 }
 
 @media (prefers-reduced-motion: reduce) {

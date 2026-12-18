@@ -42,11 +42,25 @@ function readInitialTheme(): Theme {
   return 'light';
 }
 
+function syncThemeColor(): void {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim();
+  if (meta && bg) meta.setAttribute('content', bg);
+}
+
+function revealDurationMs(): number {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue('--dur-reveal').trim();
+  const value = parseFloat(raw);
+  if (Number.isNaN(value)) return 0;
+  return raw.endsWith('ms') ? value : value * 1000;
+}
+
 // Apply to <html> immediately — call this in main.tsx before React mounts so
 // users never see a light-mode flash on dark systems.
 export function applyInitialThemeSync(): void {
   const t = readInitialTheme();
   document.documentElement.setAttribute('data-theme', t);
+  syncThemeColor();
 }
 
 // Type extension for the View Transitions API (TS doesn't ship this yet).
@@ -62,6 +76,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   // Keep <html data-theme> in sync, and persist.
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    syncThemeColor();
     try { localStorage.setItem(LS_KEY, theme); } catch { /* no-op */ }
   }, [theme]);
 
@@ -119,8 +134,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
           ],
         },
         {
-          duration: 520,
-          easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+          duration: revealDurationMs(),
+          easing: getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim(),
           pseudoElement: '::view-transition-new(root)',
         },
       );

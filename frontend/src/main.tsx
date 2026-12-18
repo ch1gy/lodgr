@@ -12,18 +12,8 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { App } from './App';
 import { applyInitialThemeSync } from './theme/ThemeContext';
-// Fonts are served from this origin (the production CSP allows no third-party
-// hosts). Each file pulls in every subset; the browser downloads only the
-// ones a page actually needs.
-import '@fontsource/archivo-narrow/400.css';
-import '@fontsource/archivo-narrow/500.css';
-import '@fontsource/archivo-narrow/400-italic.css';
-import '@fontsource/archivo-narrow/500-italic.css';
-import '@fontsource/dm-mono/300.css';
-import '@fontsource/dm-mono/400.css';
-import '@fontsource/dm-mono/500.css';
-import '@fontsource/dm-serif-display/400.css';
-import '@fontsource/dm-serif-display/400-italic.css';
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
+import '@fontsource-variable/figtree/wght.css';
 import './styles/global.css';
 import './styles/tokens.css';
 import './styles/legacy-aliases.css';

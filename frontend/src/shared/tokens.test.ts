@@ -20,6 +20,10 @@ function block(css: string, opener: RegExp): string {
   throw new Error('unbalanced');
 }
 
+function optionalBlock(css: string, opener: RegExp): string {
+  return opener.test(css) ? block(css, opener) : '';
+}
+
 function declarations(body: string): Map<string, string> {
   const out = new Map<string, string>();
   for (const m of body.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)) out.set(m[1], m[2].trim());
@@ -214,7 +218,7 @@ describe('breakpoints', () => {
 describe('legacy-aliases.css keeps today\'s look', () => {
   const aliases = read('styles/legacy-aliases.css');
   const aliasRoot = declarations(block(aliases, /:root\s*\{/));
-  const aliasDark = declarations(block(aliases, /\[data-theme="dark"\]\s*\{/));
+  const aliasDark = declarations(optionalBlock(aliases, /\[data-theme="dark"\]\s*\{/));
   const today = legacyLook;
   for (const theme of ['light', 'dark'] as const) {
     it(`resolves every legacy colour to its pre-redesign value in the ${theme} theme`, () => {

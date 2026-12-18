@@ -45,12 +45,22 @@ jobs:
           tool: cargo-audit
 
       - name: cargo audit
-        run: |
-          # RUSTSEC-2023-0071: Marvin Attack on the `rsa` crate — no-risk for this
-          # project. `rsa` is a transitive dependency of sqlx-mysql (via
-          # sqlx-macros-core) even though this project uses only SQLite. The affected
-          # code path is never reachable. Documented in CHANGELOG.md.
-          cargo audit --ignore RUSTSEC-2023-0071
+        run: cargo audit
+
+  repo-checks:
+    name: Repo checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - run: node scripts/check-markdown-allowlist.mjs
+      - run: node --test scripts/*.test.mjs
 
   frontend:
     name: Frontend — lint, test, build

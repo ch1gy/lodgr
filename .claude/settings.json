@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./data/**)",
+      "Read(./backend/data/**)",
+      "Read(./uploads/**)",
+      "Read(./backend/uploads/**)",
+      "Read(./exports/**)",
+      "Read(./backend/exports/**)",
+      "Read(./logs/**)",
+      "Read(./backend/logs/**)",
+      "Read(./.env)",
+      "Read(./backend/.env)",
+      "Bash(cargo run:*)"
+    ],
+    "ask": [
+      "Bash(git push:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/markdown-allowlist.mjs"
+          }
+        ]
+      }
+    ]
+  }
+}

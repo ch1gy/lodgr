@@ -1,121 +1,72 @@
-# Privacy Notice — Lodgr Support System
+# Privacy notice template
 
-> **Disclaimer:** This document reflects Lodgr's best-effort implementation of data
-> privacy principles inspired by the Swiss Federal Act on Data Protection (FADP / nDSG,
-> in force 1 September 2023) and the Kenya Data Protection Act 2019. It does not
-> constitute formal legal compliance certification. Consult a qualified data protection
-> lawyer for formal compliance assessment. Deployers are responsible for adapting this
-> notice to their own jurisdiction and filling in the contact details below.
-
----
+This is a template. The deployer fills in the controller and contact details and adapts the text to the law that applies to them. It is not legal advice. Ask a qualified data protection lawyer before you rely on it.
 
 ## Who runs this system
 
-This support desk is operated by **[Deployer name — fill in before use]**. They are
-the data controller for all personal data processed by Lodgr.
+This support desk is operated by **[deployer name]**. The operator decides why and how personal data is processed.
 
-For any questions or requests about your data, contact:
-**[Contact email or address — fill in before use]**
+Contact for questions and requests about your data: **[contact email or address]**.
 
----
+## What the system stores about you
 
-## What data we hold about you
+| Data | Purpose | Stored as |
+|---|---|---|
+| Name | Address you and identify your account | Plain text |
+| Email address | Sign in, notifications, access links | Encrypted, plus an Argon2id hash for lookups |
+| Account creation date | Administrative record | Plain text |
+| Address, PIN number, contact person, phone | Prepare and address invoices | Encrypted |
+| Tickets: title, description, status, priority, category, dates | Handle your requests | Plain text |
+| Messages on a ticket | Your conversation with the desk | Encrypted |
+| Internal notes the desk writes on your tickets | Desk work, never shown to you | Encrypted |
+| File attachments | Documents sent with a ticket | Plain files on the server |
+| Invoices: billed-to name, role, address, PIN, email, phone, line items, amounts, dates | Bookkeeping | Plain text |
+| Sessions | Keep you signed in | The server stores a SHA-256 hash of the token |
+| Sign-in log lines | Security monitoring | Plain text in log files: IP address, and the email address for failed attempts |
+| Sign-in events | Record of logins, logouts, and magic link use | Event type and time, linked to your account |
 
-When your account is created and while you use the system, Lodgr stores:
+The database has no columns for dates of birth or payment cards.
 
-| Data | Why it is stored |
-|---|---|
-| **Your name** | To address you in communications and identify your account |
-| **Your email address** | To log you in, send you ticket notifications, and deliver access links |
-| **Your account creation date** | Administrative record |
-| **Support ticket content** (title, description, status, priority, category) | To manage your support requests |
-| **Message thread content** | Your conversations with the support desk. Stored encrypted at rest using AES-256-GCM — the desk operator cannot read message content without the system's encryption key |
-| **File attachments** | Documents you upload as part of a support request |
-| **Session information** | A token stored in your browser to keep you logged in. Only a SHA-256 hash is stored on the server — the raw token is never written to any persistent storage |
-| **Login event data** | Timestamps and source IP addresses for successful and failed login attempts, retained in server log files for security monitoring |
-| **Billing profile** (contact person, postal address, tax/VAT/PIN number, phone number) | To prepare and address invoices issued to you |
-| **Invoices** (billing name, address, tax/PIN number, email, phone, line items, amounts, dates) | Statutory bookkeeping records required by applicable law |
-
-We do **not** store: dates of birth, payment card or bank credentials, or any data
-beyond what is listed above.
-
----
-
-## How long your data is kept
+## How long data is kept
 
 | Data | Retention |
 |---|---|
-| Your account and all associated data | Retained until you request deletion. After a deletion request the account enters a 30-day recovery window, then is permanently deleted. The deletion happens automatically only if the operator has enabled automatic purging; otherwise the operator deletes the account by hand |
-| Message threads and attachments | Deleted together with your account |
-| **Draft invoices** | Deleted together with your account |
-| **Issued invoices** (status: sent or paid) | Retained for the statutory bookkeeping period — **10 years** (Swiss Code of Obligations, Art. 958f) / **5 years** (Kenya Tax Procedures Act) — even after account deletion, on the legal basis of statutory record-keeping obligations. Retained invoices are no longer linked to a login account and can no longer be accessed through this system by any party except the desk operator for bookkeeping purposes |
-| Session tokens | Expired sessions cleaned automatically; all sessions revoked if suspicious activity is detected |
-| Server log files | Retained for 30 days, then automatically deleted by log rotation |
-| Data export files | Deleted from the server within 24 hours of generation or immediately upon download |
+| Your account, tickets, messages, notes, and sub-clients | Kept until the desk deletes your account. Archiving starts a 30-day recovery window. After that, the account is deleted automatically only if the operator turned on `AUTO_PURGE_ARCHIVED_CLIENTS`. Otherwise the desk deletes it by hand. |
+| Attachments | Deleted with the account. |
+| Draft invoices | Deleted with the account. |
+| Invoices that are not drafts | Kept after the account is deleted, with no link to a login account. The software has no job that deletes them. The design follows a 10-year period under Swiss Code of Obligations Art. 958f and a 5-year period under the Kenya Tax Procedures Act. The operator confirms the period that applies. |
+| Sessions | Expired and revoked sessions are deleted daily. |
+| Log files | Deleted by a daily job once they have not changed for 30 days. |
+| Export files | Deleted after download. An hourly job deletes export files older than 24 hours. |
 
----
+## Who can see your data
 
-## Who can access your data
+- You, through your own sign-in or a magic link. A magic link for one ticket shows that ticket only.
+- The desk operator, who can see and manage all tickets, notes, invoices, and profiles, and can create tickets for you and export your data.
+- The email server the operator configured in `SMTP_HOST`, for the emails listed below.
 
-- **You** — you can view your own tickets and message threads through the system at
-  any time using your login credentials or a one-time magic link
-- **The desk operator** — the support agent can view and manage your tickets, create
-  tickets on your behalf, and export your data when handling a data subject request
-- **No one else** — Lodgr does not share your data with third parties, analytics
-  services, or advertisers. If you use email notifications, your name, email address,
-  and ticket title pass through the configured email provider in transit (see below)
+The software contains no analytics and no third-party scripts. The PDF worker blocks every network request while it renders a page.
 
----
+## Emails
 
-## Email notifications
+If the operator configured SMTP, the system sends email to you or to the desk when:
 
-If the desk has configured email notifications, Lodgr will send you emails when:
-- A new ticket is created for you
-- Your ticket is updated or closed
-- A one-time access link is generated for you
+- a ticket is created, acknowledged, set to pending, closed, or reopened
+- a message is posted on a ticket
+- a magic link is created for you
+- someone signs in to your account with a password
 
-These emails contain your name, email address, and the ticket title. They are sent
-via the desk operator's configured email provider (SMTP relay). If that provider
-processes data outside Switzerland or the EU, this constitutes a cross-border
-transfer. Ask the desk operator which provider they use if this is relevant to you.
-
-Email bodies intentionally contain minimal information — no ticket message content
-is ever included in notification emails.
-
----
+Ticket emails contain your name and the ticket title. They do not contain message text. Magic link emails contain the link. Sign-in alert emails contain the date, the time, and the IP address of the sign-in. Ask the operator which email provider they use.
 
 ## Your rights
 
-You have the following rights regarding your personal data. To exercise any of them,
-contact the desk operator at the address above.
+Contact the operator at the address above.
 
-**Access** — You may request a copy of all data Lodgr holds about you. The desk
-operator will generate an export (a JSON file) containing your profile, all your
-tickets, all message thread content in decrypted form, and all invoices issued to you.
-
-
-**Rectification** — If your name or email address is incorrect, you may ask the
-desk operator to correct it. The desk can update your profile directly.
-
-**Erasure** — You may request that your account and all associated data be permanently
-deleted. The desk operator will initiate deletion; a 30-day recovery window applies
-before data is permanently removed. Immediate deletion can be requested explicitly.
-Note: issued invoices (sent or paid) are retained for the statutory bookkeeping period
-described in the retention table above even after account deletion — this is a legal
-obligation, not discretion. Draft invoices are deleted with your account.
-
-**Portability** — You may request a machine-readable export of your data. Lodgr
-exports data as a structured JSON file containing your full profile, complete ticket
-history, and all invoices issued to you.
-
-**Objection** — If you have concerns about how your data is processed, contact the
-desk operator. If you are not satisfied with their response, you may contact the
-relevant data protection supervisory authority in your jurisdiction.
-
----
+- Access and portability: the desk can generate an export. It is a JSON file with your name, email address, creation date, your tickets with decrypted messages, and your invoices. It does not contain your address, PIN number, contact person, phone, internal notes, or attachment files.
+- Correction: the desk can change your name, email address, and profile fields. You can change your own name and email address after signing in.
+- Deletion: the desk can archive your account, and later delete it permanently. Permanent deletion needs an earlier export, and the system writes a final export first. Invoices that are not drafts stay, as described above.
+- Objection and complaints: contact the operator. You can also contact the data protection authority in your jurisdiction.
 
 ## Changes to this notice
 
-If this notice is updated in a way that materially affects your rights, the desk
-operator will inform you. The current version is always available from the desk
-operator on request.
+The operator informs you of changes that affect your rights.

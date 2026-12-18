@@ -24,7 +24,10 @@ import '@fontsource/dm-mono/400.css';
 import '@fontsource/dm-mono/500.css';
 import '@fontsource/dm-serif-display/400.css';
 import '@fontsource/dm-serif-display/400-italic.css';
+import './styles/global.css';
 import './styles/tokens.css';
+import './styles/legacy-aliases.css';
+import './styles/legacy-base.css';
 import './styles/buttons.css';
 
 applyInitialThemeSync();

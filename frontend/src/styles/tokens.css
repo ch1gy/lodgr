@@ -1,652 +1,171 @@
-/* ────────────────────────────────────────────────────────────────────────────
- * tokens.css — Lodgr design tokens + base atoms
- *
- * Editorial magazine design direction:
- *   • Cream/ink/red palette (light theme is the default)
- *   • DM Serif Display italic for editorial headlines and the "Lodgr." wordmark
- *   • Bebas Neue is intentionally absent — too loud for a working tool
- *   • DM Mono for labels, IDs, timestamps, anything secondary
- *   • Archivo Narrow for body text (sentences, message bodies, descriptions)
- *
- * Everything else in the app references these tokens via var(--*). If you
- * find yourself reaching for a raw hex value somewhere, add a token instead.
- * ──────────────────────────────────────────────────────────────────────── */
-
 :root {
-  /* ── Colors ───────────────────────────────────────────────────────────── */
-  --cream: #f2ede4;        /* page background, off-white paper */
-  --ink: #0d0d0d;          /* primary text + dark fills */
-  --ink-soft: #3d3830;     /* body copy — softer than full black */
-  --mid: #6a6560;          /* secondary text, dividers' active state */
-  --rule: #c8c2b8;         /* hairlines + form underlines */
-  --red: #c8322a;          /* the single accent — use sparingly */
-  --green: #4f6f4a;        /* status: positive (not used yet but reserved) */
-  --amber: #b88a2c;        /* status: acknowledged / high priority */
-  --slate: #6a7585;        /* status: pending */
+  color-scheme: light;
 
-  /* ── Motion tokens ─── Apple-style easing + durations ──────────────── */
-  /* Ease-out-quint is THE curve for entering UI — fast start, soft settle.
-   * Spring adds a hint of overshoot for tactile clicks. */
-  --ease-out:    cubic-bezier(0.16, 1.00, 0.30, 1.00);
-  --ease-in-out: cubic-bezier(0.65, 0.00, 0.35, 1.00);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1.00);
-  --ease-press:  cubic-bezier(0.34, 1.80, 0.64, 1.00); /* deep overshoot for stamp impact */
-  --dur-xfast: 120ms;
-  --dur-fast:  200ms;
-  --dur-base:  320ms;
-  --dur-slow:  520ms;
+  --color-bg: #f2ede4;
+  --color-surface: #f2ede4;
+  --color-surface-raised: #f8f4ed;
+  --color-surface-sunken: #ece6db;
+  --color-text: #0d0d0d;
+  --color-text-muted: #625d58;
+  --color-text-faint: #8a847c;
+  --color-border: #c8c2b8;
+  --color-border-strong: #857f76;
+  --color-accent: #c8322a;
+  --color-accent-hover: #a8271f;
+  --color-on-accent: #f2ede4;
+  --color-accent-text: #b02a22;
+  --color-focus: #0d0d0d;
+  --color-positive: #456341;
+  --color-caution: #6f5210;
+  --color-neutral: #526074;
+  --color-danger: #b02a22;
+  --color-highlight: #ebe1ce;
+  --color-note: #ede5d5;
+  --color-scrim: #0a090873;
 
-  /* ── Fonts ────────────────────────────────────────────────────────────── */
-  --serif: 'DM Serif Display', Georgia, serif;     /* headings, wordmark */
-  --sans: 'Archivo Narrow', sans-serif;            /* body text */
-  --mono: 'DM Mono', 'Courier New', monospace;     /* labels, IDs, meta */
+  --status-open: var(--color-accent-text);
+  --status-acknowledged: var(--color-caution);
+  --status-pending: var(--color-neutral);
+  --status-closed: var(--color-text-muted);
+  --invoice-draft: var(--color-text-muted);
+  --invoice-sent: var(--color-neutral);
+  --invoice-paid: var(--color-positive);
+  --invoice-void: var(--color-text-muted);
+  --sla-ok: var(--color-text-muted);
+  --sla-warn: var(--color-caution);
+  --sla-hot: var(--color-danger);
+  --sla-over-fill: var(--color-text);
+  --sla-over-text: var(--color-bg);
+
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --font-text: 'Archivo Narrow', sans-serif;
+  --font-data: 'DM Mono', 'Courier New', monospace;
+
+  --text-xs: 0.625rem;
+  --text-sm: 0.75rem;
+  --text-md: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.625rem;
+  --text-2xl: 2.125rem;
+  --text-display: 3.5rem;
+  --text-money: 1.75rem;
+
+  --leading-tight: 1.15;
+  --leading-snug: 1.35;
+  --leading-body: 1.55;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-strong: 500;
+
+  --numeric: tabular-nums lining-nums;
+
+  --space-0: 0;
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 20px;
+  --space-7: 24px;
+  --space-8: 32px;
+  --space-9: 40px;
+  --space-10: 48px;
+  --space-11: 64px;
+  --space-12: 96px;
+
+  --row-h: 64px;
+  --row-h-mobile: 72px;
+  --control-h-sm: 32px;
+  --control-h-md: 40px;
+  --control-h-lg: 48px;
+  --page-gutter: 40px;
+  --page-gutter-mobile: 18px;
+  --content-max: 1200px;
+  --measure: 68ch;
+  --rail-w: 232px;
+  --rail-w-collapsed: 64px;
+  --pane-w: 480px;
+  --border-width: 1px;
+  --border-width-strong: 2px;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --touch-min: 44px;
+
+  --radius-sm: 0;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-pill: 999px;
+
+  --shadow-1: 0 3px 10px rgba(13, 13, 13, 0.18);
+  --shadow-2: 0 6px 16px rgba(13, 13, 13, 0.12);
+  --shadow-3: 0 6px 24px rgba(13, 13, 13, 0.3);
+
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-rail: 20;
+  --z-header: 30;
+  --z-scrim: 40;
+  --z-dialog: 50;
+  --z-popover: 60;
+  --z-toast: 70;
+
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+  --dur-reveal: 520ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-emphasis: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --stagger-step: 40ms;
+  --stagger-max: 8;
+
+  --bp-sm: 480px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1280px;
+  --bp-2xl: 1440px;
 }
 
-/* ── Cursor lighting (§6.12) ──────────────────────────────────────────────── */
-/* --mx/--my are updated by CursorLight on mousemove (px values, no unit needed). */
-.sig-light {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 999;
-  background: radial-gradient(
-    circle 220px at var(--mx, -999px) var(--my, -999px),
-    color-mix(in oklab, #ffffff 9%, transparent 91%),
-    transparent 70%
-  );
-  mix-blend-mode: soft-light;
-}
-
-[data-theme="dark"] .sig-light {
-  background: radial-gradient(
-    circle 190px at var(--mx, -999px) var(--my, -999px),
-    color-mix(in oklab, #e0564a 14%, transparent 86%),
-    transparent 65%
-  );
-  mix-blend-mode: screen;
-}
-
-/* No cursor on touch-only devices */
-@media (hover: none) { .sig-light { display: none; } }
-
-/* ── Reset ────────────────────────────────────────────────────────────────── */
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-/* ── Dark theme ────────────────────────────────────────────────────────────
- * Darkroom: warm near-black #15110d as base, safelight red #e0564a.
- * We swap cream/ink, soften rule lines to translucent white.
- * Everything else (gaps, fonts, motion tokens) is inherited from :root.
- * ──────────────────────────────────────────────────────────────────────── */
 [data-theme="dark"] {
-  --cream:    #15110d;
-  --ink:      #ede8df;
-  --ink-soft: rgba(237, 232, 223, 0.78);
-  --mid:      rgba(237, 232, 223, 0.38);
-  --rule:     rgba(255, 255, 255, 0.08);
-  --red:      #e0564a;
-  --green:    #6a8c63;
-  --amber:    #d4a23e;
-  --slate:    #8a96a8;
-}
+  color-scheme: dark;
 
-/* ── Reduced motion ─────────────────────────────────────────────────────── */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
-  }
-}
+  --color-bg: #15110d;
+  --color-surface: #15110d;
+  --color-surface-raised: #1d1813;
+  --color-surface-sunken: #0f0c09;
+  --color-text: #ede8df;
+  --color-text-muted: #928e87;
+  --color-text-faint: #706b65;
+  --color-border: #ffffff14;
+  --color-border-strong: #706b65;
+  --color-accent: #e0564a;
+  --color-accent-hover: #ea6e63;
+  --color-on-accent: #15110d;
+  --color-accent-text: #e0564a;
+  --color-focus: #ede8df;
+  --color-positive: #74966c;
+  --color-caution: #d4a23e;
+  --color-neutral: #8a96a8;
+  --color-danger: #e0564a;
+  --color-highlight: #342815;
+  --color-note: #241d11;
+  --color-scrim: #0a090873;
 
-/* Theme-aware color cross-fade.
- * When View Transitions fires it snapshots before/after so this is harmless;
- * on the fallback path (Firefox, older Safari) it makes theme switches smooth.
- * ONLY color-ish properties — a global `transition:all` would fight every
- * other animation in the codebase. */
-body,
-.lg-mast, .lg-list__rows, .lg-row, .lg-status, .lg-bt, .lg-f, .lg-f__inp,
-input, textarea, button, a, h1, h2, h3, p, span, svg {
-  transition:
-    background-color var(--dur-slow) var(--ease-in-out),
-    color            var(--dur-slow) var(--ease-in-out),
-    border-color     var(--dur-slow) var(--ease-in-out),
-    fill             var(--dur-slow) var(--ease-in-out),
-    stroke           var(--dur-slow) var(--ease-in-out);
+  --shadow-1: 0 3px 10px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 6px 16px rgba(0, 0, 0, 0.35);
+  --shadow-3: 0 6px 24px rgba(0, 0, 0, 0.5);
 }
-
-body { margin: 0; }
-
-html, body, #root {
-  background: var(--cream);
-  color: var(--ink);
-  font-family: var(--serif);
-  min-height: 100%;
-}
-
-input, textarea, button { font: inherit; color: inherit; }
-button { cursor: pointer; }
-
-/* Remove native browser spinner arrows on number inputs. */
-input[type="number"]::-webkit-inner-spin-button,
-input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
-a { color: inherit; }
-
-/* ── Paper grain overlay ────────────────────────────────────────────────────
- * Add the `.grain` class to any positioned container to get a subtle SVG
- * noise overlay — the same texture the portfolio uses. It's a pseudo-element
- * so it doesn't intercept clicks.
- * ──────────────────────────────────────────────────────────────────────── */
-.grain { position: relative; }
-.grain::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.04;
-  z-index: 999;
-  background-size: 200px;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* ── Letterpress type — headlines pressed into the stock ────────────────────
- * Add .press to any headline. Dark mode inverts to a soft upper glow. */
-.press {
-  text-shadow: 0 1px 0 color-mix(in oklab, var(--cream) 60%, #fff 40%);
-}
-[data-theme="dark"] .press {
-  text-shadow: 0 -1px 0 rgba(255,255,255,0.06), 0 1px 0 rgba(0,0,0,0.5);
-}
-
-/* ── Red ink-bleed — the red accent gets a faint halo ───────────────────────
- * Add .ink-red to any element that uses var(--red). Dark mode: real glow. */
-.ink-red { text-shadow: 0 0 12px color-mix(in oklab, var(--red) 30%, transparent); }
-[data-theme="dark"] .ink-red { text-shadow: 0 0 16px color-mix(in oklab, var(--red) 55%, transparent); }
-
-/* ── Stage vignette + soft top-light ────────────────────────────────────────
- * Apply .sig-stage to the outermost shell div for a subtle depth effect.
- * The radials don't intercept clicks (pointer-events: none on ::after). */
-.sig-stage { position: relative; }
-.sig-stage::after {
-  content: '';
-  position: fixed; inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  background:
-    radial-gradient(ellipse 80% 60% at 50% -10%, color-mix(in oklab, var(--cream) 85%, #fff 15%) 0%, transparent 70%),
-    radial-gradient(ellipse 120% 80% at 50% 110%, rgba(0,0,0,0.06) 0%, transparent 70%);
-}
-[data-theme="dark"] .sig-stage::after {
-  background:
-    radial-gradient(ellipse 80% 60% at 50% -10%, color-mix(in oklab, var(--red) 8%, transparent) 0%, transparent 70%),
-    radial-gradient(ellipse 120% 80% at 50% 110%, rgba(0,0,0,0.3) 0%, transparent 70%);
-}
-
-/* ── Themed scrollbars (§9.1) ────────────────────────────────────────────────
- * Square thumbs — editorial, not pill. Applied via .scroll-area class.
- * Firefox uses the shorthand; WebKit uses the verbose form. */
-.scroll-area { scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
-.scroll-area::-webkit-scrollbar { width: 8px; height: 8px; }
-.scroll-area::-webkit-scrollbar-track { background: transparent; }
-.scroll-area::-webkit-scrollbar-thumb {
-  background: var(--rule);
-  border-radius: 0;
-  border: 2px solid var(--cream);
-}
-.scroll-area::-webkit-scrollbar-thumb:hover { background: var(--mid); }
-
-/* ── Shared atoms ─────────────────────────────────────────────────────────
- * Small, reusable pieces. Keep them small — page-specific styles live in
- * login.css / list.css / detail.css.
- * ──────────────────────────────────────────────────────────────────────── */
-
-/* Status pill (open / ack / pending / closed). The dot is animated only on
-   `open` — that's our way of saying "this needs a human". */
-.lg-status {
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  padding: 4px 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-.lg-status .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-.lg-status--open    { color: var(--red);   border: 1px solid var(--red); }
-.lg-status--open .dot { background: var(--red); position: relative; }
-/* Expanding ring — calmer than opacity blink, reads as "live". */
-.lg-status--open .dot::before {
-  content: ''; position: absolute; inset: -3px; border-radius: 50%;
-  border: 1.5px solid var(--red);
-  animation: lg-ping 1.8s var(--ease-out) infinite;
-}
-.lg-status--ack     { color: var(--amber); border: 1px solid color-mix(in oklab, var(--amber) 60%, transparent); }
-.lg-status--ack .dot { background: var(--amber); }
-.lg-status--pending { color: var(--slate); border: 1px solid color-mix(in oklab, var(--slate) 50%, transparent); }
-.lg-status--pending .dot { background: var(--slate); }
-.lg-status--closed  { color: var(--mid);   border: 1px solid var(--rule); }
-.lg-status--closed .dot { background: var(--mid); }
-
-@keyframes lg-ping {
-  0%   { transform: scale(0.6); opacity: 1; }
-  100% { transform: scale(2.6); opacity: 0; }
-}
-
-/* Priority bars — 1..4 filled segments, color shifts with priority. */
-.lg-prio {
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.lg-prio--urgent { color: var(--red); }
-.lg-prio--high   { color: var(--amber); }
-.lg-prio--medium { color: var(--ink-soft); }
-.lg-prio--low    { color: var(--mid); }
-.lg-prio .bars { display: inline-flex; gap: 2px; align-items: flex-end; height: 10px; }
-.lg-prio .bars span { width: 2px; background: currentColor; }
-.lg-prio .bars span:nth-child(1) { height: 4px; }
-.lg-prio .bars span:nth-child(2) { height: 6px; }
-.lg-prio .bars span:nth-child(3) { height: 8px; }
-.lg-prio .bars span:nth-child(4) { height: 10px; }
-.lg-prio .bars span.off { opacity: 0.18; }
-
-/* ── Form atoms ──────────────────────────────────────────────────────────── */
-.lg-input {
-  font-family: var(--sans);
-  font-size: 16px;
-  font-weight: 500;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--rule);
-  padding: 12px 0;
-  color: var(--ink);
-  width: 100%;
-  outline: none;
-}
-.lg-input::placeholder { color: var(--mid); font-style: italic; }
-.lg-input-label {
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--mid);
-  margin-bottom: 6px;
-}
-
-/* ── Masthead — the editorial top bar used on every signed-in page ───────── */
-.lg-mast {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  padding: 18px 40px;
-  border-bottom: 1px solid var(--rule);
-  background: var(--cream);
-}
-.lg-mast-left { display: flex; align-items: center; gap: 24px; }
-.lg-mast-issue {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--mid);
-}
-.lg-mast-issue b { color: var(--ink); font-weight: 400; }
-.lg-mast-logo {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 26px;
-  letter-spacing: -0.01em;
-  text-align: center;
-  color: var(--ink);
-}
-.lg-mast-logo .dot { color: var(--red); }
-.lg-mast-right { display: flex; align-items: center; justify-content: flex-end; gap: 28px; }
-.lg-mast-link {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--mid);
-  cursor: pointer;
-  text-decoration: none;
-}
-.lg-mast-link.active { color: var(--ink); border-bottom: 1.5px solid var(--ink); padding-bottom: 2px; }
-.lg-mast-user { display: flex; align-items: center; gap: 10px; }
-.lg-mast-user .av {
-  width: 26px; height: 26px;
-  background: var(--ink); color: var(--cream);
-  display: grid; place-items: center;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.05em;
-}
-.lg-mast-user .nm {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  color: var(--ink);
-}
-
-/* ── Generic responsive shrink for the masthead ─────────────────────────── */
-@media (max-width: 768px) {
-  .lg-mast { padding: 12px 18px; grid-template-columns: auto 1fr auto; gap: 12px; }
-  .lg-mast-left .lg-mast-issue:last-child { display: none; }
-  .lg-mast-right { gap: 14px; }
-  .lg-mast-right .lg-mast-link { display: none; }
-  .lg-mast-right .lg-mast-link.active { display: inline; }
-}
-
-/* ── Phone masthead (≤ 540px) — logo + avatar only, nav moves to tab bar ── */
-@media (max-width: 540px) {
-  .lg-mast { grid-template-columns: auto 1fr auto; padding: 10px 18px; }
-  .lg-mast-left { display: none; }
-  /* Hide ALL right-side items except the avatar square.
-     Use .lg-mast-right .lg-theme-switch (specificity 0-2-0) so it beats the
-     base .lg-theme-switch rule that appears later in this file (0-1-0). */
-  .lg-mast-right .lg-mast-link,
-  .lg-mast-right .lg-mast-link.active,
-  .lg-mast-right .lg-theme-switch,
-  .lg-mast-user .nm { display: none; }
-  .lg-mast-right { gap: 0; }
-  .lg-mast-logo { font-size: 22px; }
-}
-
-/* ── Bottom tab bar — RETIRED. Mobile nav now lives in the hamburger drawer
- *    (see .lg-mast-burger + .lg-drawer below). Kept as display:none so any
- *    page still rendering <BottomTabBar> collapses harmlessly. ──────────── */
-.lg-tabbar { display: none !important; }
-
-/* ── Hamburger button — mobile only (sits in the masthead's left slot) ──── */
-.lg-mast-burger { display: none; }
-@media (max-width: 768px) {
-  .lg-mast-burger {
-    display: inline-flex; flex-direction: column; justify-content: center; gap: 4px;
-    width: 40px; height: 40px; margin-left: -8px;
-    background: none; border: none; cursor: pointer; padding: 0;
-  }
-  .lg-mast-burger i {
-    display: block; width: 20px; height: 1.5px; background: var(--ink);
-    transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
-  }
-  .lg-mast-burger:active i { background: var(--red); }
-}
-
-/* ── Mobile drawer ──────────────────────────────────────────────────────── */
-/* Drawer — panel slides as ONE piece from right; links rise in. */
-.lg-drawer { position: fixed; inset: 0; z-index: 300; pointer-events: none; display: none; }
-@media (max-width: 768px) { .lg-drawer { display: block; } }
-.lg-drawer__scrim {
-  position: absolute; inset: 0; border: none; cursor: pointer;
-  background: rgba(10, 9, 8, 0.45); opacity: 0; transition: opacity 360ms ease;
-}
-.lg-drawer__panel {
-  position: absolute; top: 0; left: 0; bottom: 0; width: min(420px, 100vw);
-  background: #0d0d0d; color: #f2ede4;
-  display: flex; flex-direction: column;
-  padding: 14px 22px calc(20px + env(safe-area-inset-bottom, 0px));
-  transform: translateX(-103%);
-  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
-}
-.lg-drawer.is-open { pointer-events: auto; }
-.lg-drawer.is-open .lg-drawer__scrim { opacity: 1; }
-.lg-drawer.is-open .lg-drawer__panel { transform: translateX(0); }
-
-/* Drawer internals: hardcoded to always look dark — never inherits theme swap */
-.lg-drawer__top { display: flex; justify-content: flex-start; }
-.lg-drawer__x {
-  background: none; border: none; color: #f2ede4; cursor: pointer;
-  font-size: 22px; padding: 10px; line-height: 1;
-  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.lg-drawer__x:hover { transform: translateX(-4px); }
-
-.lg-drawer__links {
-  flex: 1; display: flex; flex-direction: column;
-  margin-top: 18px; overflow-y: auto; min-height: 0;
-}
-.lg-drawer__link {
-  display: flex; align-items: baseline; gap: 14px;
-  padding: 26px 4px;
-  border-bottom: 1px solid rgba(242, 237, 228, 0.14);
-  text-decoration: none;
-  font-family: var(--sans); font-weight: 700; font-size: 38px; line-height: 1;
-  text-transform: uppercase; letter-spacing: 0.02em;
-  color: rgba(242, 237, 228, 0.52);
-  opacity: 0; transform: translateY(16px);
-  transition: color 240ms;
-}
-.lg-drawer__link .n { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; color: rgba(242, 237, 228, 0.40); }
-.lg-drawer__link:hover, .lg-drawer__link.active { color: #f2ede4; }
-.lg-drawer__link.active .n { color: #c8322a; }
-.lg-drawer.is-open .lg-drawer__link {
-  animation: lg-dw-rise 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  animation-delay: calc(140ms + var(--di) * 55ms);
-}
-@keyframes lg-dw-rise { to { opacity: 1; transform: translateY(0); } }
-
-.lg-drawer__foot {
-  display: flex; flex-direction: column; gap: 14px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(242, 237, 228, 0.14);
-}
-.lg-drawer__theme, .lg-drawer__signout {
-  background: none; border: none; cursor: pointer; text-align: left; padding: 6px 0;
-  font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em;
-  text-transform: uppercase; color: rgba(242, 237, 228, 0.60);
-}
-.lg-drawer__theme:hover, .lg-drawer__signout:hover { color: #f2ede4; }
-.lg-drawer__who {
-  display: flex; justify-content: space-between; align-items: center;
-  font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em;
-  color: rgba(242, 237, 228, 0.60);
-}
-.lg-drawer__who .status { color: #c8322a; }
 
 @media (prefers-reduced-motion: reduce) {
-  .lg-drawer__panel { transition: none; }
-  .lg-drawer.is-open .lg-drawer__link { animation: none; opacity: 1; transform: none; }
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
- * Theme switch — "LGT / DRK" toggle.
- * The active segment underlines + colors in; inactive is muted. No icons,
- * no animations on the toggle itself — the page-wide reveal is the show.
- * ───────────────────────────────────────────────────────────────────────── */
-.lg-theme-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: none;
-  border: none;
-  appearance: none;
-  -webkit-appearance: none;
-  padding: 0;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.lg-theme-switch:focus-visible {
-  outline: none;
-}
-.lg-theme-switch__seg {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--mid);
-  line-height: 1;
-  transition: color var(--dur-fast) var(--ease-out);
-}
-.lg-theme-switch__seg:hover { color: var(--ink); }
-.lg-theme-switch .slash {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  color: var(--rule);
-  line-height: 1;
-  user-select: none;
-}
-[data-theme="light"] .lg-theme-switch__seg.light,
-[data-theme="dark"]  .lg-theme-switch__seg.dark {
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 3px;
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
- * View Transitions — when the user toggles theme.
- * On supporting browsers (Chrome 111+, Safari 18+) ThemeContext snapshots
- * the page, swaps the data-theme attribute, then animates a circle clip-path
- * on the new layer outward from the click point. Old layer just sits still.
- * ───────────────────────────────────────────────────────────────────────── */
-::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
-::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-
-/* ─────────────────────────────────────────────────────────────────────────
- * Global hover/active motion — every interactive surface gets a 200ms ease.
- * Apple-style: subtle bg/border response, a tiny 0.98 active-press, and a
- * focus-visible ring for keyboard users that's distinct from hover.
- * ───────────────────────────────────────────────────────────────────────── */
-button, a {
-  transition:
-    color           var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out),
-    border-color    var(--dur-fast) var(--ease-out),
-    transform       var(--dur-fast) var(--ease-spring),
-    box-shadow      var(--dur-fast) var(--ease-out);
-  -webkit-tap-highlight-color: transparent;
-}
-button:active:not(:disabled),
-a:active { transform: scale(0.98); }
-
-/* ── Global element defaults (§9.0) ─────────────────────────────────────────*/
-input, textarea { caret-color: var(--red); }
-::selection { background: color-mix(in oklab, var(--red) 22%, transparent); color: var(--ink); }
-
-button:focus-visible,
-a:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--cream), 0 0 0 3px var(--ink);
-}
-
-/* Inputs glow a touch on focus instead of bumping. */
-.lg-input { transition:
-  border-color var(--dur-fast) var(--ease-out),
-  box-shadow   var(--dur-fast) var(--ease-out);
-}
-.lg-input:focus {
-  border-bottom-color: var(--ink);
-  box-shadow: 0 1px 0 0 var(--ink);
-}
-
-/* Masthead links pick up a soft hover treatment. */
-.lg-mast-link { position: relative; }
-.lg-mast-link:hover { color: var(--ink); }
-
-/* Reset browser button styles when lg-mast-link is on a <button> element. */
-button.lg-mast-link {
-  background: none;
-  border: none;
-  padding: 0;
-  font: inherit;
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
- * Reusable entrance animations — drop on any element with a stagger via the
- * --i custom property:    style={{ '--i': index }} className="lg-enter"
- * ───────────────────────────────────────────────────────────────────────── */
-@keyframes lg-enter-fade {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: translateY(0);    }
-}
-@keyframes lg-enter-pop {
-  from { opacity: 0; transform: scale(0.96); }
-  to   { opacity: 1; transform: scale(1);    }
-}
-@keyframes lg-pulse-soft {
-  0%, 100% { opacity: 1;   transform: scale(1);    }
-  50%      { opacity: 0.6; transform: scale(0.92); }
-}
-
-.lg-enter {
-  animation: lg-enter-fade var(--dur-slow) var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 40ms);
-}
-.lg-enter-pop {
-  animation: lg-enter-pop var(--dur-base) var(--ease-spring) both;
-  animation-delay: calc(var(--i, 0) * 40ms);
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
- * View Transitions — row→detail shared-element morph (§6.2)
- *
- * Three named groups: sig-headline (title text), sig-avatar (initials pill),
- * sig-clock (SLA odometer). The old/new pseudo-elements cross-fade while the
- * group itself morphs position + size with the specified timing.
- * ───────────────────────────────────────────────────────────────────────── */
-@keyframes vt-fade-out {
-  to { opacity: 0; }
-}
-@keyframes vt-fade-in {
-  from { opacity: 0; }
-}
-
-::view-transition-group(sig-headline) {
-  animation-duration: 560ms;
-  animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-::view-transition-group(sig-avatar) {
-  animation-duration: 480ms;
-  animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-::view-transition-group(sig-clock) {
-  animation-duration: 400ms;
-  animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-
-::view-transition-old(sig-headline),
-::view-transition-old(sig-avatar),
-::view-transition-old(sig-clock) {
-  animation: 200ms vt-fade-out ease-out both;
-}
-::view-transition-new(sig-headline),
-::view-transition-new(sig-avatar),
-::view-transition-new(sig-clock) {
-  animation: 200ms vt-fade-in ease-in 200ms both;
-}
-
-/* Suppress VT for users who prefer reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(sig-headline),
-  ::view-transition-group(sig-avatar),
-  ::view-transition-group(sig-clock) {
-    animation-duration: 0.01ms;
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+    --dur-3: 0ms;
+    --dur-reveal: 0ms;
+    --stagger-step: 0ms;
   }
-}
-
-/* ── Kill browser autofill yellow — works in both themes ──────────────── */
-input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus,
-textarea:-webkit-autofill,
-select:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 1000px var(--cream) inset;
-  box-shadow: 0 0 0 1000px var(--cream) inset;
-  -webkit-text-fill-color: var(--ink);
-  caret-color: var(--ink);
-  transition: background-color 9999s ease-out 0s;
 }

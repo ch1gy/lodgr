@@ -1,0 +1,31 @@
+:root {
+  --cream: var(--color-bg);
+  --ink: var(--color-text);
+  --ink-soft: #3d3830;
+  --mid: #6a6560;
+  --rule: var(--color-border);
+  --red: var(--color-accent);
+  --green: #4f6f4a;
+  --amber: #b88a2c;
+  --slate: #6a7585;
+
+  --ease-spring: var(--ease-emphasis);
+  --ease-press: cubic-bezier(0.34, 1.8, 0.64, 1);
+  --dur-xfast: var(--dur-1);
+  --dur-fast: var(--dur-2);
+  --dur-base: var(--dur-3);
+  --dur-slow: var(--dur-reveal);
+
+  --serif: var(--font-display);
+  --sans: var(--font-text);
+  --mono: var(--font-data);
+}
+
+[data-theme="dark"] {
+  --ink-soft: rgba(237, 232, 223, 0.78);
+  --mid: rgba(237, 232, 223, 0.38);
+  --rule: rgba(255, 255, 255, 0.08);
+  --green: #6a8c63;
+  --amber: #d4a23e;
+  --slate: #8a96a8;
+}

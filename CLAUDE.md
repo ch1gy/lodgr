@@ -19,7 +19,7 @@
 | Name | Run from | Command |
 |---|---|---|
 | VB, backend | repo root | `cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings && cargo test -p backend --locked` |
-| VF, frontend | `frontend/` | `npm install && npm run lint && npx tsc --noEmit -p tsconfig.json && npm test && npm run build` |
+| VF, frontend | `frontend/` | `npm ci && npm run lint && npx tsc --noEmit -p tsconfig.json && npm test && npm run build` |
 | VE, end to end | `e2e/` | `npm ci && npm test` |
 | VR, repo checks | repo root | `node scripts/check-markdown-allowlist.mjs && node --test scripts/*.test.mjs` |
 | Run the app on temporary data | a new empty folder outside the repo | "Try it on temporary data" in `README.md` |

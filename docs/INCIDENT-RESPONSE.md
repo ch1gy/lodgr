@@ -1,27 +1,39 @@
 # Incident response plan template
 
-This is a template. The deployer fills in the contacts and adapts the text to the law that applies to them. It is not legal advice. Ask a qualified data protection lawyer which notification duties and deadlines apply.
+> **Disclaimer:** This document reflects Lodgr's best-effort implementation of data
+> privacy principles inspired by the Swiss Federal Act on Data Protection (FADP / nDSG,
+> in force 1 September 2023) and the Kenya Data Protection Act 2019. It does not
+> constitute formal legal compliance certification. Consult a qualified data protection
+> lawyer for formal compliance assessment. Deployers are responsible for adapting this
+> plan to their own jurisdiction and filling in the contacts below.
+
+This is a template. It is not legal advice. The deployer confirms with a qualified data protection lawyer which notification duties and deadlines apply.
 
 ## Who owns this
 
-The deployer owns breach response. The software writes logs and records some events. The deployer acts on them.
+The deployer is the **data controller** and owns all breach response obligations. The software writes logs and records some events. The deployer acts on them.
 
 Incident response contact: **[name and email]**
 
+Supervisory authority contact: see the jurisdiction guidance below.
+
 ## What to assess
 
-A personal data breach is an event that destroys, loses, alters, discloses, or gives access to personal data without authorization.
+A personal data breach is any event that leads to the accidental or unlawful destruction, loss, alteration, unauthorised disclosure of, or access to personal data.
 
-| Event | What is exposed |
-|---|---|
-| Someone signs in to the desk account | Everything the desk can read, including decrypted messages and notes |
-| The database file is copied | Plain text fields: user names, ticket titles and descriptions, invoice fields, desk profile. Encrypted fields stay unreadable without `ENCRYPTION_PASSPHRASE` and `ENCRYPTION_SALT` |
-| The `.env` file and the database are both copied | All of the above, and the encrypted fields can be decrypted |
-| An export file is read | Decrypted message bodies, the client name and email, tickets, and invoices |
-| `uploads/` is copied | All attachments, stored as plain files |
-| A magic link leaks | The data that link reaches, until it expires. The default lifetime of the link and of the token it yields is 24 hours each |
-| A log file is read | IP addresses, email addresses of failed sign-ins, user ids, and event messages |
-| A refresh token is replayed | The server deletes all sessions of that user and logs a warning |
+Examples that require assessment:
+
+| Event | Likely reportable? | What is exposed |
+|---|---|---|
+| Unauthorised login to the desk account | Yes. Assess scope of access | Everything the desk can read, including decrypted messages and notes |
+| Database file copied or exfiltrated | Yes. All client data affected | Plain text fields: user names, ticket titles and descriptions, invoice fields, desk profile. Encrypted fields stay unreadable without `ENCRYPTION_PASSPHRASE` and `ENCRYPTION_SALT` |
+| Server compromise (OS level), or the `.env` file and the database both copied | Yes. Full data exposure | All of the above, and the encrypted fields can be decrypted |
+| Export file not deleted, accessed by unintended party | Yes. Decrypted plaintext | Decrypted message bodies, the client name and email, tickets, and invoices |
+| `uploads/` copied | Yes. All attachments affected | All attachments, stored as plain files |
+| A client's magic link URL leaked (for example through an email provider) | Possibly. Assess actual use | The ticket the link is for, and that client's invoices, until the token expires. The default lifetime of the link and of the token it yields is 24 hours each |
+| Refresh token replay detected (all sessions wiped by the system) | Possibly. Assess if data was accessed | The server deletes all sessions of that user and logs a warning |
+| Log files accessed by unauthorised party | Possibly. Contains IPs and event metadata | IP addresses, the desk email at startup, email addresses of failed sign-ins and of sign-ins to locked or archived accounts, user ids, and event messages |
+| Accidental deletion or loss of data | Internal. Assess impact on data subject rights | The app's permanent delete needs an earlier export. Deleting the database file or losing the disk does not |
 
 ## Response steps
 
@@ -39,6 +51,7 @@ A personal data breach is an event that destroys, loses, alters, discloses, or g
 - How many people are affected.
 - Whether the data was encrypted. See the table above for which fields are plain text.
 - How it happened, and whether it is still happening.
+- The risk to the affected people, for example identity theft, harassment, or professional harm.
 
 Where to look:
 
@@ -61,17 +74,49 @@ Keep this record even if you do not notify anyone.
 
 ### 4. Notify affected clients
 
-If the breach is likely to harm the people affected, tell each of them directly. Say what happened, what data was involved, what they should do, what you are doing, and whom to contact.
+If the breach is likely to result in a high risk to the rights and freedoms of the affected individuals (for example identity theft, physical harm, or significant financial impact), notify each affected client directly. Include:
 
-### 5. Notify the authority
+- What happened.
+- What data was involved.
+- Steps they should take, for example to watch for phishing or change passwords on other services.
+- What you are doing about it.
+- Whom to contact with questions.
+
+### 5. Report to the supervisory authority
+
+See the jurisdiction guidance below.
+
+## Jurisdiction guidance
+
+Legal references last checked 2026-12-19. Confirm before relying on them.
 
 Deadlines and thresholds differ by jurisdiction. Ask your lawyer before the clock matters, not after.
 
-| Jurisdiction | Authority | Website |
-|---|---|---|
-| Switzerland | Federal Data Protection and Information Commissioner | https://www.edoeb.admin.ch |
-| Kenya | Office of the Data Protection Commissioner | https://odpc.go.ke |
-| Elsewhere | The data protection authority of your jurisdiction | |
+### Switzerland
+
+Supervisory authority: Federal Data Protection and Information Commissioner (FDPIC / EDÖB), https://www.edoeb.admin.ch.
+
+Notification requirement: Art. 24(1) of the revised FADP requires you to notify the FDPIC as quickly as possible when a breach is likely to lead to a high risk to the personality or fundamental rights of the data subject. The Act sets no fixed number of hours.
+
+### Kenya
+
+Supervisory authority: Office of the Data Protection Commissioner (ODPC), https://odpc.go.ke.
+
+Notification requirement: section 43 of the Data Protection Act 2019 requires you to notify the Data Commissioner without delay and within 72 hours of becoming aware of a breach, where there is a real risk of harm to the data subject. If you notify later than 72 hours, you give reasons for the delay. You tell the data subject in writing within a reasonably practical period.
+
+### European Union and EEA
+
+Supervisory authority: the national data protection authority of your member state, for example the CNIL for France or the BfDI for Germany.
+
+Notification requirement: 72 hours from awareness under GDPR Art. 33.
+
+### United Kingdom
+
+The United Kingdom has its own regime and its own regulator, the Information Commissioner's Office (ICO). It is not covered by the EU section above. Check the current UK rules.
+
+### Other jurisdictions
+
+Consult local data protection law. When in doubt, notification is almost always the safer choice.
 
 ## After the incident
 

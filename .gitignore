@@ -9,6 +9,10 @@ data/
 uploads/
 exports/
 logs/
+*.db
+*.db-wal
+*.db-shm
+/_lodgr-db-backup*/
 
 # Frontend dependencies and build output
 node_modules/

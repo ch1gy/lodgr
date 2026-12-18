@@ -47,6 +47,19 @@ function readInitialTheme(): Theme {
 export function applyInitialThemeSync(): void {
   const t = readInitialTheme();
   document.documentElement.setAttribute('data-theme', t);
+  syncThemeColorMeta();
+}
+
+export function syncThemeColorMeta(): void {
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim();
+  if (!bg) return;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
+}
+
+export function revealDurationMs(): number {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue('--dur-reveal').trim();
+  const ms = parseFloat(raw);
+  return Number.isFinite(ms) ? ms : 0;
 }
 
 // Type extension for the View Transitions API (TS doesn't ship this yet).
@@ -63,6 +76,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     try { localStorage.setItem(LS_KEY, theme); } catch { /* no-op */ }
+    syncThemeColorMeta();
   }, [theme]);
 
   // React to system theme changes ONLY when the user hasn't picked manually.
@@ -119,8 +133,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
           ],
         },
         {
-          duration: 520,
-          easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+          duration: revealDurationMs(),
+          easing: getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim() || 'ease-out',
           pseudoElement: '::view-transition-new(root)',
         },
       );

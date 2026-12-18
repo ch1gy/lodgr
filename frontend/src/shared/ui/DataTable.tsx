@@ -23,6 +23,7 @@ export interface DataTableColumn<T extends object> {
   align: 'start' | 'end';
   width: string;
   sortable?: boolean;
+  hideHeader?: boolean;
 }
 
 export interface DataTableSort {
@@ -142,6 +143,8 @@ export function DataTable<T extends object>({
                         {c.header}
                         {active && (active.direction === 'asc' ? <ArrowUp className={styles.icon} /> : <ArrowDown className={styles.icon} />)}
                       </button>
+                    ) : c.hideHeader ? (
+                      <VisuallyHidden>{c.header}</VisuallyHidden>
                     ) : (
                       c.header
                     )}
@@ -200,7 +203,11 @@ export function DataTable<T extends object>({
                       <tr id={detailId} hidden={!isOpen} className={styles.detailRow}>
                         {isOpen && (
                           <td colSpan={colSpan} className={styles.detail}>
-                            {expandable.renderDetail(row.original)}
+                            <div className={styles.reveal}>
+                              <div className={styles.revealInner}>
+                                <div className={styles.revealPad}>{expandable.renderDetail(row.original)}</div>
+                              </div>
+                            </div>
                           </td>
                         )}
                       </tr>

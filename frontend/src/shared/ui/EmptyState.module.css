@@ -9,7 +9,8 @@
 
 .title {
   font-family: var(--font-display);
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
   color: var(--color-text);
 }
 

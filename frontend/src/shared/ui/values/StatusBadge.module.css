@@ -2,17 +2,51 @@
   --badge: var(--color-text-muted);
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
-  border: var(--border-width) solid color-mix(in srgb, var(--badge) 45%, transparent);
-  border-radius: var(--radius-sm);
-  --badge-tint: color-mix(in srgb, var(--badge) 10%, var(--color-surface));
-  background-color: var(--badge-tint);
-  color: var(--badge);
-  font-family: var(--font-data);
+  gap: var(--space-3);
+  color: var(--color-text);
+  font-family: var(--font-text);
   font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   line-height: var(--leading-snug);
   white-space: nowrap;
+}
+
+.shape {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: var(--space-3);
+  height: var(--space-3);
+  border: var(--border-width) solid var(--badge);
+  background-color: var(--badge);
+}
+
+.root[data-status="open"] .shape,
+.root[data-status="paid"] .shape {
+  border-radius: var(--radius-pill);
+}
+
+.root[data-status="acknowledged"] .shape,
+.root[data-status="sent"] .shape {
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  background-image: linear-gradient(90deg, var(--badge) 50%, transparent 50%);
+}
+
+.root[data-status="pending"] .shape,
+.root[data-status="draft"] .shape {
+  border-radius: var(--radius-pill);
+  border-style: dashed;
+  background-color: transparent;
+}
+
+.root[data-status="closed"] .shape {
+  border-radius: var(--radius-sm);
+}
+
+.root[data-status="void"] .shape {
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  background-image: linear-gradient(135deg, transparent 42%, var(--badge) 42%, var(--badge) 58%, transparent 58%);
 }
 
 .root[data-kind="ticket"][data-status="open"] {
@@ -47,7 +81,11 @@
   --badge: var(--invoice-void);
 }
 
-.icon {
-  width: var(--icon-sm);
-  height: var(--icon-sm);
+.root[data-size="lg"] {
+  font-size: var(--text-base);
+}
+
+.root[data-size="lg"] .shape {
+  width: var(--space-4);
+  height: var(--space-4);
 }

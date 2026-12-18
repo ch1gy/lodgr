@@ -1,12 +1,11 @@
 .root {
   display: inline-flex;
-  padding: var(--space-1);
+  border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-md);
-  background-color: var(--color-surface-sunken);
 }
 
 .item {
-  min-height: var(--control-h-sm);
+  min-height: calc(var(--control-h-md) - var(--space-2));
   padding: 0 var(--space-4);
   border: 0;
   border-radius: var(--radius-sm);
@@ -14,6 +13,7 @@
   color: var(--color-text-muted);
   font-family: var(--font-text);
   font-size: var(--text-md);
+  font-weight: var(--weight-medium);
   cursor: pointer;
   transition:
     background-color var(--dur-1) var(--ease-out),
@@ -28,12 +28,12 @@
 
 .item:hover:not([data-pressed]) {
   color: var(--color-text);
+  background-color: var(--color-surface-raised);
 }
 
 .item[data-pressed] {
-  background-color: var(--color-surface);
-  color: var(--color-text);
-  box-shadow: var(--shadow-1);
+  background-color: var(--color-text);
+  color: var(--color-bg);
 }
 
 .item:focus-visible {

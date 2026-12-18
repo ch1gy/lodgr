@@ -1,24 +1,24 @@
 {
   "light": {
     "--cream": "#f2ede4",
-    "--ink": "#0d0d0d",
-    "--ink-soft": "#3d3830",
-    "--mid": "#6a6560",
-    "--rule": "#c8c2b8",
+    "--ink": "#1a1714",
+    "--ink-soft": "#5a534b",
+    "--mid": "#5a534b",
+    "--rule": "#d6cec1",
     "--red": "#c8322a",
-    "--green": "#4f6f4a",
-    "--amber": "#b88a2c",
-    "--slate": "#6a7585"
+    "--green": "#3d6a38",
+    "--amber": "#85600f",
+    "--slate": "#52627a"
   },
   "dark": {
     "--cream": "#15110d",
     "--ink": "#ede8df",
-    "--ink-soft": "rgba(237, 232, 223, 0.78)",
-    "--mid": "rgba(237, 232, 223, 0.38)",
-    "--rule": "rgba(255, 255, 255, 0.08)",
+    "--ink-soft": "#b3aa9d",
+    "--mid": "#b3aa9d",
+    "--rule": "#352e27",
     "--red": "#e0564a",
-    "--green": "#6a8c63",
-    "--amber": "#d4a23e",
-    "--slate": "#8a96a8"
+    "--green": "#8cb884",
+    "--amber": "#ddaa4a",
+    "--slate": "#9daabd"
   }
 }

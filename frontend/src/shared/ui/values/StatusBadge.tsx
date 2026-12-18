@@ -1,30 +1,28 @@
-import { Ban, CircleCheck, CircleDashed, CircleDot, Clock, Eye, FilePen, Send, type LucideIcon } from 'lucide-react';
 import type { InvoiceStatus, TicketStatus } from '../../../api/types';
 import styles from './StatusBadge.module.css';
 
-type Props = { kind: 'ticket'; status: TicketStatus } | { kind: 'invoice'; status: InvoiceStatus };
+type Props = { kind: 'ticket'; status: TicketStatus; size?: 'md' | 'lg' } | { kind: 'invoice'; status: InvoiceStatus; size?: 'md' | 'lg' };
 
-const TICKET: Record<TicketStatus, { label: string; icon: LucideIcon }> = {
-  open: { label: 'Open', icon: CircleDot },
-  acknowledged: { label: 'Acknowledged', icon: Eye },
-  pending: { label: 'Pending', icon: Clock },
-  closed: { label: 'Closed', icon: CircleCheck },
+const TICKET: Record<TicketStatus, string> = {
+  open: 'Open',
+  acknowledged: 'Acknowledged',
+  pending: 'Pending',
+  closed: 'Closed',
 };
 
-const INVOICE: Record<InvoiceStatus, { label: string; icon: LucideIcon }> = {
-  draft: { label: 'Draft', icon: FilePen },
-  sent: { label: 'Sent', icon: Send },
-  paid: { label: 'Paid', icon: CircleCheck },
-  void: { label: 'Void', icon: Ban },
+const INVOICE: Record<InvoiceStatus, string> = {
+  draft: 'Draft',
+  sent: 'Sent',
+  paid: 'Paid',
+  void: 'Void',
 };
 
 export function StatusBadge(props: Props) {
-  const entry = props.kind === 'ticket' ? TICKET[props.status] : INVOICE[props.status];
-  const Icon = entry.icon ?? CircleDashed;
+  const label = props.kind === 'ticket' ? TICKET[props.status] : INVOICE[props.status];
   return (
-    <span className={styles.root} data-kind={props.kind} data-status={props.status}>
-      <Icon className={styles.icon} />
-      {entry.label}
+    <span className={styles.root} data-kind={props.kind} data-status={props.status} data-size={props.size ?? 'md'}>
+      <span className={styles.shape} aria-hidden="true" />
+      {label}
     </span>
   );
 }

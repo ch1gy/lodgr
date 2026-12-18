@@ -3,7 +3,7 @@
   width: var(--sk-w);
   height: var(--sk-h);
   background-color: var(--color-surface-sunken);
-  animation: pulse calc(var(--dur-reveal) * 3) var(--ease-in-out) infinite;
+  animation: pulse calc(var(--dur-reveal) * 2.3) var(--ease-in-out) infinite;
 }
 
 .line {

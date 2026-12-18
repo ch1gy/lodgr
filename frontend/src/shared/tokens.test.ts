@@ -211,13 +211,14 @@ describe('breakpoints', () => {
   });
 });
 
-describe('legacy-aliases.css keeps today\'s look', () => {
+describe('legacy-aliases.css maps the old names onto the Ledger roles', () => {
   const aliases = read('styles/legacy-aliases.css');
   const aliasRoot = declarations(block(aliases, /:root\s*\{/));
-  const aliasDark = declarations(block(aliases, /\[data-theme="dark"\]\s*\{/));
+  const darkOpener = /\[data-theme="dark"\]\s*\{/;
+  const aliasDark = darkOpener.test(aliases) ? declarations(block(aliases, darkOpener)) : new Map<string, string>();
   const today = legacyLook;
   for (const theme of ['light', 'dark'] as const) {
-    it(`resolves every legacy colour to its pre-redesign value in the ${theme} theme`, () => {
+    it(`resolves every legacy colour to its Ledger role value in the ${theme} theme`, () => {
       const get = resolver(theme);
       const merged = new Map(aliasRoot);
       if (theme === 'dark') for (const [k, v] of aliasDark) merged.set(k, v);

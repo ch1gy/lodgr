@@ -20,5 +20,7 @@ frontend/.env.local
 design.md
 mobile/
 /handoff/
-.claude/
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
 .vscode/

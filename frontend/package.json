@@ -6,10 +6,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "lint": "eslint .",
+    "build": "tsc -b && vite build && npm run check:csp-dist",
+    "lint": "eslint . && npm run lint:css",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint:css": "stylelint --allow-empty-input \"src/styles/global.css\" \"src/shared/**/*.css\" \"src/features/**/*.css\"",
+    "check:csp-dist": "node scripts/check-csp-dist.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.10.0",

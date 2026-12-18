@@ -13,35 +13,6 @@
  * ──────────────────────────────────────────────────────────────────────── */
 
 
-/* ── Cursor lighting (§6.12) ──────────────────────────────────────────────── */
-/* --mx/--my are updated by CursorLight on mousemove (px values, no unit needed). */
-.sig-light {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 999;
-  background: radial-gradient(
-    circle 220px at var(--mx, -999px) var(--my, -999px),
-    color-mix(in oklab, #ffffff 9%, transparent 91%),
-    transparent 70%
-  );
-  mix-blend-mode: soft-light;
-}
-
-[data-theme="dark"] .sig-light {
-  background: radial-gradient(
-    circle 190px at var(--mx, -999px) var(--my, -999px),
-    color-mix(in oklab, #e0564a 14%, transparent 86%),
-    transparent 65%
-  );
-  mix-blend-mode: screen;
-}
-
-/* No cursor on touch-only devices */
-@media (hover: none) { .sig-light { display: none; } }
-
-
-
 /* ── Reduced motion ─────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -440,15 +411,6 @@ input, textarea, button, a, h1, h2, h3, p, span, svg {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- * View Transitions — when the user toggles theme.
- * On supporting browsers (Chrome 111+, Safari 18+) ThemeContext snapshots
- * the page, swaps the data-theme attribute, then animates a circle clip-path
- * on the new layer outward from the click point. Old layer just sits still.
- * ───────────────────────────────────────────────────────────────────────── */
-::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
-::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-
-/* ─────────────────────────────────────────────────────────────────────────
  * Global hover/active motion — every interactive surface gets a 200ms ease.
  * Apple-style: subtle bg/border response, a tiny 0.98 active-press, and a
  * focus-visible ring for keyboard users that's distinct from hover.
@@ -462,18 +424,11 @@ button, a {
     box-shadow      var(--dur-fast) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
-button:active:not(:disabled),
-a:active { transform: scale(0.98); }
 
 /* ── Global element defaults (§9.0) ─────────────────────────────────────────*/
 input, textarea { caret-color: var(--red); }
 ::selection { background: color-mix(in oklab, var(--red) 22%, transparent); color: var(--ink); }
 
-button:focus-visible,
-a:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--cream), 0 0 0 3px var(--ink);
-}
 
 /* Inputs glow a touch on focus instead of bumping. */
 .lg-input { transition:
@@ -521,53 +476,6 @@ button.lg-mast-link {
 .lg-enter-pop {
   animation: lg-enter-pop var(--dur-base) var(--ease-spring) both;
   animation-delay: calc(var(--i, 0) * 40ms);
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
- * View Transitions — row→detail shared-element morph (§6.2)
- *
- * Three named groups: sig-headline (title text), sig-avatar (initials pill),
- * sig-clock (SLA odometer). The old/new pseudo-elements cross-fade while the
- * group itself morphs position + size with the specified timing.
- * ───────────────────────────────────────────────────────────────────────── */
-@keyframes vt-fade-out {
-  to { opacity: 0; }
-}
-@keyframes vt-fade-in {
-  from { opacity: 0; }
-}
-
-::view-transition-group(sig-headline) {
-  animation-duration: 560ms;
-  animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-::view-transition-group(sig-avatar) {
-  animation-duration: 480ms;
-  animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-::view-transition-group(sig-clock) {
-  animation-duration: 400ms;
-  animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-
-::view-transition-old(sig-headline),
-::view-transition-old(sig-avatar),
-::view-transition-old(sig-clock) {
-  animation: 200ms vt-fade-out ease-out both;
-}
-::view-transition-new(sig-headline),
-::view-transition-new(sig-avatar),
-::view-transition-new(sig-clock) {
-  animation: 200ms vt-fade-in ease-in 200ms both;
-}
-
-/* Suppress VT for users who prefer reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(sig-headline),
-  ::view-transition-group(sig-avatar),
-  ::view-transition-group(sig-clock) {
-    animation-duration: 0.01ms;
-  }
 }
 
 /* ── Kill browser autofill yellow — works in both themes ──────────────── */

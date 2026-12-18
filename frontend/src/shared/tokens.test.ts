@@ -3,7 +3,6 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { breakpoints, breakpointValues } from './breakpoints';
-import legacyLook from './legacy-look.json';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const srcDir = join(here, '..');
@@ -211,23 +210,44 @@ describe('breakpoints', () => {
   });
 });
 
-describe('legacy-aliases.css keeps today\'s look', () => {
+describe('legacy-aliases.css hands the legacy colour names to the role tokens', () => {
   const aliases = read('styles/legacy-aliases.css');
   const aliasRoot = declarations(block(aliases, /:root\s*\{/));
-  const aliasDark = declarations(block(aliases, /\[data-theme="dark"\]\s*\{/));
-  const today = legacyLook;
+  const legacyColours = ['--cream', '--ink', '--ink-soft', '--mid', '--rule', '--red', '--green', '--amber', '--slate'];
+
+  it('defines every legacy colour as a reference to a colour role', () => {
+    for (const name of legacyColours) expect(aliasRoot.get(name)).toMatch(/^var\(--color-[a-z-]+\)$/);
+  });
+
+  it('has no theme-specific override, so one mapping serves both themes', () => {
+    expect(aliases).not.toMatch(/data-theme/);
+  });
+
   for (const theme of ['light', 'dark'] as const) {
-    it(`resolves every legacy colour to its pre-redesign value in the ${theme} theme`, () => {
+    it(`keeps legacy text readable on the legacy ground in the ${theme} theme`, () => {
       const get = resolver(theme);
-      const merged = new Map(aliasRoot);
-      if (theme === 'dark') for (const [k, v] of aliasDark) merged.set(k, v);
-      const resolved: Record<string, string> = {};
-      for (const name of Object.keys(today[theme])) {
-        const v = merged.get(name) ?? '';
-        const ref = /^var\((--[a-z0-9-]+)\)$/.exec(v);
-        resolved[name] = (ref ? get(ref[1]) : v).toLowerCase();
-      }
-      expect(resolved).toEqual(today[theme]);
+      const resolve = (name: string) => {
+        const ref = /^var\((--[a-z0-9-]+)\)$/.exec(aliasRoot.get(name) ?? '');
+        return rgb(get(ref![1]));
+      };
+      expect(ratio(resolve('--ink'), resolve('--cream'))).toBeGreaterThanOrEqual(7);
+      expect(ratio(resolve('--mid'), resolve('--cream'))).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(resolve('--red'), resolve('--cream'))).toBeGreaterThanOrEqual(4.5);
     });
   }
+});
+
+describe('the one named contrast exemption', () => {
+  it('lists the accent as a fill in the light theme, never as text on the ground', () => {
+    const get = resolver('light');
+    const accentOnBg = ratio(rgb(get('--color-accent')), rgb(get('--color-bg')));
+    expect(accentOnBg).toBeLessThan(3);
+    expect(ratio(rgb(get('--color-on-accent')), rgb(get('--color-accent')))).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(rgb(get('--color-accent-text')), rgb(get('--color-bg')))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('holds the accent above 3:1 on the ground in the dark theme', () => {
+    const get = resolver('dark');
+    expect(ratio(rgb(get('--color-accent')), rgb(get('--color-bg')))).toBeGreaterThanOrEqual(3);
+  });
 });

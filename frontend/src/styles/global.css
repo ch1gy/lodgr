@@ -72,3 +72,44 @@ a {
 .base-ui-hide-native-reveal::-ms-reveal {
   display: none;
 }
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+::view-transition-group(sig-headline),
+::view-transition-group(sig-avatar),
+::view-transition-group(sig-clock) {
+  animation-duration: var(--dur-3);
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(sig-headline),
+::view-transition-old(sig-avatar),
+::view-transition-old(sig-clock) {
+  animation-name: vt-fade-out;
+  animation-duration: var(--dur-2);
+  animation-fill-mode: both;
+}
+
+::view-transition-new(sig-headline),
+::view-transition-new(sig-avatar),
+::view-transition-new(sig-clock) {
+  animation-name: vt-fade-in;
+  animation-duration: var(--dur-2);
+  animation-fill-mode: both;
+}

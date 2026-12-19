@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { Ellipsis, type LucideIcon } from 'lucide-react';
-import { buttonClass } from './buttonClass';
+import { buttonClass, type ButtonVariant } from './buttonClass';
 import { cx } from './cx';
 import buttonStyles from './Button.module.css';
 import styles from './Menu.module.css';
@@ -21,12 +21,13 @@ export interface MenuProps {
   trigger?: ReactNode;
   items: MenuEntry[];
   className?: string;
+  variant?: ButtonVariant;
 }
 
-export function Menu({ label, trigger, items, className }: MenuProps) {
+export function Menu({ label, trigger, items, className, variant = 'ghost' }: MenuProps) {
   return (
     <BaseMenu.Root>
-      <BaseMenu.Trigger aria-label={label} className={buttonClass('ghost', 'md', className, trigger === undefined)}>
+      <BaseMenu.Trigger aria-label={label} className={buttonClass(variant, 'md', className, trigger === undefined)}>
         {trigger ?? <Ellipsis className={buttonStyles.icon} />}
       </BaseMenu.Trigger>
       <BaseMenu.Portal>

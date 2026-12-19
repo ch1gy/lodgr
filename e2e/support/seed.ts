@@ -39,6 +39,16 @@ export interface Seeded {
 
 export async function seed(tag: string): Promise<Seeded> {
   const desk = await login(process.env.E2E_DESK_EMAIL ?? '', process.env.E2E_DESK_PASSWORD ?? '');
+  await call('PUT', '/admin/desk-profile', desk, {
+    name: 'Lodgr Studio',
+    tagline: 'Websites, hosting and support',
+    email: 'desk@studio.example',
+    website: 'studio.example',
+    city: 'Nairobi, Kenya',
+    phone: '+254 700 000 000',
+    vat_number: 'P000111222Z',
+    payment_details: 'Bank transfer, account 0123456789',
+  });
   const clientName = `${tag} Client Ltd`;
   const clientEmail = `${tag.toLowerCase()}-${randomBytes(3).toString('hex')}@example.test`;
   const clientPassword = `Seed-${randomBytes(9).toString('hex')}-Aa1!`;

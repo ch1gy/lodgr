@@ -40,7 +40,7 @@ export function InvoiceSheet({ invoice, clientName, from, isDesk, actions, compa
   return (
     <section className={styles.sheet} aria-label={`Invoice ${invoice.number}`} data-compact={compact ? '' : undefined}>
       <div className={styles.parties}>
-        {from && (
+        {from?.name && (
           <div>
             <h3 className={styles.label}>From</h3>
             <p className={styles.strong}>{from.name}</p>

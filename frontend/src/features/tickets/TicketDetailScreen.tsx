@@ -207,7 +207,7 @@ export function TicketDetailScreen({ id }: { id: string }) {
           </div>
           <div>
             <dt>Due</dt>
-            <dd>{ticket.due_date ? <DateText value={ticket.due_date} mode="datetime" /> : 'No due date'}</dd>
+            <dd>{ticket.due_date ? <DateText value={ticket.due_date} mode="date" /> : 'No due date'}</dd>
           </div>
           <div>
             <dt>Category</dt>

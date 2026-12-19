@@ -57,6 +57,10 @@
   font-size: var(--text-sm);
 }
 
+.status:empty {
+  display: none;
+}
+
 .syncing::before {
   content: '';
   display: inline-block;

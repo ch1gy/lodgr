@@ -48,6 +48,7 @@ export function TicketControls({ ticket }: { ticket: TicketResponse }) {
         <Menu
           label="Ticket actions"
           trigger="Actions"
+          variant="secondary"
           className={styles.menu}
           items={[
             { label: 'Acknowledge', disabled: !can.ack || busy, onSelect: () => transition.mutate('ack') },

@@ -47,7 +47,7 @@ export function Thread({ messages, notes, showNotes }: ThreadProps) {
           <li key={item.id} className={styles.message} data-from={fromDesk ? 'desk' : 'client'}>
             <p className={styles.who}>
               <PersonName name={entry.sender_name} role={entry.sender_role} />
-              <span>{ROLE_WORD[entry.sender_role]}</span>
+              {entry.sender_role !== 'desk' && <span>{ROLE_WORD[entry.sender_role]}</span>}
               <DateText value={entry.created_at} mode="datetime" />
             </p>
             <div className={styles.bubble}>

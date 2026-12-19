@@ -234,6 +234,7 @@ test.describe.serial('redesign screenshots', () => {
     const row = page.getByRole('row', { name: /INV-0003/ });
     await expect(row).toBeVisible();
     await row.getByRole('button', { name: 'Details for INV-0003' }).click();
+    await expect(page.getByRole('region', { name: 'Invoice INV-0003' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Mark as paid' })).toHaveCount(0);
     await snap(page, 'invoices-client-role');
     await context.close();

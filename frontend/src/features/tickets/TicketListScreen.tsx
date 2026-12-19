@@ -134,6 +134,7 @@ export function TicketListScreen() {
     setParams({}, { replace: true });
   }, [params, setParams, isScoped]);
 
+  const loading = query.isLoading;
   const counts = useMemo(() => countTickets(all), [all]);
   const visible = useMemo(() => sortTickets(filterTickets(all, filter, search), sort), [all, filter, search, sort]);
   const empty = emptyKind(visible.length, filter, search);
@@ -212,11 +213,11 @@ export function TicketListScreen() {
     });
 
   const filterOptions = [
-    { value: 'all', label: 'All', count: counts.all },
-    { value: 'open', label: 'Open', count: counts.open },
-    { value: 'acknowledged', label: 'Ack', count: counts.acknowledged },
-    { value: 'pending', label: 'Pending', count: counts.pending },
-    { value: 'closed', label: 'Closed', count: counts.closed },
+    { value: 'all', label: 'All', count: loading ? undefined : counts.all },
+    { value: 'open', label: 'Open', count: loading ? undefined : counts.open },
+    { value: 'acknowledged', label: 'Ack', count: loading ? undefined : counts.acknowledged },
+    { value: 'pending', label: 'Pending', count: loading ? undefined : counts.pending },
+    { value: 'closed', label: 'Closed', count: loading ? undefined : counts.closed },
   ];
 
   const headline = isDesk ? 'The desk' : 'Your tickets';
@@ -230,11 +231,13 @@ export function TicketListScreen() {
           <div>
             <h1 className={styles.title}>
               {headline}
-              <span className={styles.total}>
-                {total} {total === 1 ? 'ticket' : 'tickets'}
-              </span>
+              {!loading && (
+                <span className={styles.total}>
+                  {total} {total === 1 ? 'ticket' : 'tickets'}
+                </span>
+              )}
             </h1>
-            <p className={styles.summary}>{summaryLine(counts, isDesk)}</p>
+            <p className={styles.summary}>{loading ? '\u00a0' : summaryLine(counts, isDesk)}</p>
           </div>
           {!isScoped && !mobile && (
             <Button variant="primary" icon={Plus} onClick={() => setCreateOpen(true)}>

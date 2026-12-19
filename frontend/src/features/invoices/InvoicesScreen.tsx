@@ -76,6 +76,7 @@ export function InvoicesScreen() {
   const invoices = useMemo<InvoiceResponse[]>(() => invoicesQ.data ?? [], [invoicesQ.data]);
   const clients = useMemo<Client[]>(() => clientsQ.data ?? [], [clientsQ.data]);
   const today = localDateString(new Date());
+  const loading = invoicesQ.isLoading;
 
   const clientName = useMemo(() => {
     const names = new Map(clients.map((c) => [c.id, c.name]));
@@ -131,11 +132,11 @@ export function InvoicesScreen() {
   );
 
   const filterOptions = [
-    { value: 'all', label: 'All', count: counts.all },
-    { value: 'draft', label: 'Draft', count: counts.draft },
-    { value: 'sent', label: 'Sent', count: counts.sent },
-    { value: 'paid', label: 'Paid', count: counts.paid },
-    { value: 'void', label: 'Void', count: counts.void },
+    { value: 'all', label: 'All', count: loading ? undefined : counts.all },
+    { value: 'draft', label: 'Draft', count: loading ? undefined : counts.draft },
+    { value: 'sent', label: 'Sent', count: loading ? undefined : counts.sent },
+    { value: 'paid', label: 'Paid', count: loading ? undefined : counts.paid },
+    { value: 'void', label: 'Void', count: loading ? undefined : counts.void },
   ];
 
   const newInvoice = (
@@ -204,11 +205,13 @@ export function InvoicesScreen() {
           <div className={styles.heading}>
             <h1 className={styles.title}>
               Invoices
-              <span className={styles.total}>
-                {counts.all} {counts.all === 1 ? 'invoice' : 'invoices'}
-              </span>
+              {!loading && (
+                <span className={styles.total}>
+                  {counts.all} {counts.all === 1 ? 'invoice' : 'invoices'}
+                </span>
+              )}
             </h1>
-            <p className={styles.summary}>{summary(counts)}</p>
+            <p className={styles.summary}>{loading ? '\u00a0' : summary(counts)}</p>
           </div>
           <PaidToDate paid={paid} outstanding={outstanding} />
         </header>

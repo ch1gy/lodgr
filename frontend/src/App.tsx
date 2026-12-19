@@ -1,73 +1,30 @@
-// ─────────────────────────────────────────────────────────────────────────────
-// App.tsx — provider stack + route table.
-//
-// Provider order (outermost → innermost):
-//   • <BrowserRouter>          — so child providers can use useNavigate hooks.
-//   • <QueryClientProvider>    — TanStack Query for all server state.
-//   • <ThemeProvider>          — light/dark mode + View-Transitions reveal.
-//   • <AuthProvider>           — access-token state + silent refresh on boot.
-//
-// Routes:
-//   /login                — public sign-in.
-//   /magic                — one-shot token exchange landing (kept off /auth/*
-//                           so the dev proxy doesn't forward this GET to the
-//                           backend's POST-only /auth/magic exchange route).
-//   /tickets              — list (desk + client, both shapes).
-//   /tickets/:id          — detail + thread + composer.
-//   /clients              — admin client roster (desk only).
-//   /reports              — monthly PDF reports (desk only).
-//   /settings             — password change + account (both roles).
-//   *                     — fallback redirect.
-// ─────────────────────────────────────────────────────────────────────────────
-
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import './styles/buttons.css';
 import { AppProviders } from './shared/providers/AppProviders';
-import { CommandPaletteProvider } from './components/CommandPalette';
+import { CommandPaletteProvider } from './shared/signature/CommandPalette';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { LoginPage } from './pages/LoginPage';
 import { MagicLandingPage } from './pages/MagicLandingPage';
-import { TicketListPage } from './pages/TicketListPage';
-import { TicketDetailPage } from './pages/TicketDetailPage';
 import { ClientsPage } from './pages/ClientsPage';
-import { InvoicesPage } from './pages/InvoicesPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { InvoicesScreen } from './features/invoices/InvoicesScreen';
+import { TicketDetailRoute } from './features/tickets/TicketDetailRoute';
+import { TicketListScreen } from './features/tickets/TicketListScreen';
 
 const UiDemo = import.meta.env.DEV ? lazy(() => import('./shared/demo/UiDemo')) : null;
 
-// Cursor lighting — soft specular highlight follows the cursor (§6.12)
-function CursorLight() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    function onMove(e: MouseEvent) {
-      el!.style.setProperty('--mx', `${e.clientX}px`);
-      el!.style.setProperty('--my', `${e.clientY}px`);
-    }
-    document.addEventListener('mousemove', onMove, { passive: true });
-    return () => document.removeEventListener('mousemove', onMove);
-  }, []);
-  return <div ref={ref} className="sig-light" aria-hidden />;
-}
-
-// Page slide transition — wraps every routed page.
-// Slides right→left on forward nav, left→right on back.
-function PageTransition({ children }: { children: React.ReactNode }) {
+function PageTransition({ children }: { children: ReactNode }) {
   const location = useLocation();
   const prevPath = useRef<string>(location.pathname);
   const [cls, setCls] = useState('lg-page lg-page--entered');
 
   useEffect(() => {
     if (prevPath.current === location.pathname) return;
-    const entering = 'lg-page lg-page--entering';
-    setCls(entering);
-    const raf = requestAnimationFrame(() => {
-      setCls('lg-page lg-page--entered');
-    });
+    setCls('lg-page lg-page--entering');
+    const raf = requestAnimationFrame(() => setCls('lg-page lg-page--entered'));
     prevPath.current = location.pathname;
     return () => cancelAnimationFrame(raf);
   }, [location.pathname]);
@@ -78,25 +35,29 @@ function PageTransition({ children }: { children: React.ReactNode }) {
 export function App() {
   return (
     <ErrorBoundary>
-    <CursorLight />
-    <BrowserRouter>
-      <AppProviders>
-            <CommandPaletteProvider>
+      <BrowserRouter>
+        <AppProviders>
+          <CommandPaletteProvider>
             <Routes>
-              {/* Public */}
               <Route path="/login" element={<LoginPage />} />
               <Route path="/magic" element={<MagicLandingPage />} />
 
               {UiDemo && (
-                <Route path="/__ui" element={<Suspense fallback={null}><UiDemo /></Suspense>} />
+                <Route
+                  path="/__ui"
+                  element={
+                    <Suspense fallback={null}>
+                      <UiDemo />
+                    </Suspense>
+                  }
+                />
               )}
 
-              {/* Authenticated */}
               <Route
                 path="/tickets"
                 element={
                   <ProtectedRoute>
-                    <PageTransition><TicketListPage /></PageTransition>
+                    <TicketListScreen />
                   </ProtectedRoute>
                 }
               />
@@ -104,7 +65,15 @@ export function App() {
                 path="/tickets/:id"
                 element={
                   <ProtectedRoute>
-                    <PageTransition><TicketDetailPage /></PageTransition>
+                    <TicketDetailRoute />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/invoices"
+                element={
+                  <ProtectedRoute>
+                    <InvoicesScreen />
                   </ProtectedRoute>
                 }
               />
@@ -113,15 +82,9 @@ export function App() {
                 path="/clients"
                 element={
                   <ProtectedRoute deskOnly>
-                    <PageTransition><ClientsPage /></PageTransition>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/invoices"
-                element={
-                  <ProtectedRoute>
-                    <PageTransition><InvoicesPage /></PageTransition>
+                    <PageTransition>
+                      <ClientsPage />
+                    </PageTransition>
                   </ProtectedRoute>
                 }
               />
@@ -129,7 +92,9 @@ export function App() {
                 path="/reports"
                 element={
                   <ProtectedRoute deskOnly>
-                    <PageTransition><ReportsPage /></PageTransition>
+                    <PageTransition>
+                      <ReportsPage />
+                    </PageTransition>
                   </ProtectedRoute>
                 }
               />
@@ -137,19 +102,19 @@ export function App() {
                 path="/settings"
                 element={
                   <ProtectedRoute>
-                    <PageTransition><SettingsPage /></PageTransition>
+                    <PageTransition>
+                      <SettingsPage />
+                    </PageTransition>
                   </ProtectedRoute>
                 }
               />
 
-              {/* Root + 404 — bounce to the queue. ProtectedRoute will send
-                  unsigned users to /login. */}
               <Route path="/" element={<Navigate to="/tickets" replace />} />
               <Route path="*" element={<Navigate to="/tickets" replace />} />
             </Routes>
-            </CommandPaletteProvider>
-      </AppProviders>
-    </BrowserRouter>
+          </CommandPaletteProvider>
+        </AppProviders>
+      </BrowserRouter>
     </ErrorBoundary>
   );
 }

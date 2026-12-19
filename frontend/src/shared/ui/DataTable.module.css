@@ -12,6 +12,7 @@
 
 .table {
   width: 100%;
+  min-width: var(--table-min, 0);
   border-collapse: collapse;
   table-layout: fixed;
   font-family: var(--font-text);

@@ -341,7 +341,7 @@ export function TicketListScreen() {
           hideLabel
           type="search"
           placeholder="Search tickets"
-          shortcut="/"
+          shortcut={mobile ? undefined : "/"}
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);

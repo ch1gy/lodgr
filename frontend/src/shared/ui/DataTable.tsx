@@ -112,6 +112,7 @@ export function DataTable<T extends object>({
   });
 
   const colSpan = columns.length;
+  const tableMin = columns.reduce((sum, c) => sum + (c.width.endsWith('px') ? parseFloat(c.width) : 120), 0);
   const bodyRows = table.getRowModel().rows;
   const panelRow = expandable?.mode === 'panel' ? bodyRows.find((r) => r.getIsExpanded()) : undefined;
 
@@ -132,7 +133,7 @@ export function DataTable<T extends object>({
   return (
     <div className={cx(styles.layout, className)}>
       <div className={styles.scroll}>
-        <table className={styles.table}>
+        <table className={styles.table} style={{ '--table-min': `${tableMin}px` }}>
           <caption>
             <VisuallyHidden>{caption}</VisuallyHidden>
           </caption>

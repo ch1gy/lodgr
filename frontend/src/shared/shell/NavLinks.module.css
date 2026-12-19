@@ -54,7 +54,7 @@
 }
 
 @media (min-width: 1280px) {
-  .label {
+  .link .label {
     position: static;
     width: auto;
     height: auto;

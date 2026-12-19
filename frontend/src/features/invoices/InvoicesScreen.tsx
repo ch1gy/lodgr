@@ -34,9 +34,10 @@ type Confirm = { kind: 'delete' | 'void' | 'paid'; invoice: InvoiceResponse } | 
 
 const FILTER_LABEL: Record<Filter, string> = { all: 'All', draft: 'Draft', sent: 'Sent', paid: 'Paid', void: 'Void' };
 const FILTERS: Filter[] = ['all', 'draft', 'sent', 'paid', 'void'];
-const WIDE_QUERY = '(min-width: 1440px)';
+const WIDE_QUERY = '(min-width: 1680px)';
 
-function Totals({ totals }: { totals: Record<string, number> }) {
+function Totals({ totals, unknown }: { totals: Record<string, number>; unknown: boolean }) {
+  if (unknown) return <span className={styles.zero}>-</span>;
   return Object.keys(totals).length === 0 ? <span className={styles.zero}>0</span> : <MoneyByCurrency totals={totals} size="lg" />;
 }
 
@@ -91,15 +92,16 @@ export function InvoicesScreen() {
 
   const today = localDateString(new Date());
   const stats = useMemo(() => invoiceStats(invoices, today), [invoices, today]);
+  const noData = invoicesQ.isLoading || invoicesQ.isError;
   const overdueCount = Object.keys(stats.overdue).length;
 
   const columns = ((): DataTableColumn<InvoiceResponse>[] => {
     const cols: DataTableColumn<InvoiceResponse>[] = [
-      { id: 'expand', header: '', width: '40px', align: 'start', cell: () => null },
+      { id: 'expand', header: '', width: '36px', align: 'start', cell: () => null },
       {
         id: 'number',
         header: 'Number',
-        width: '128px',
+        width: '100px',
         align: 'start',
         cell: (inv) => <span className={styles.number}>{inv.number}</span>,
       },
@@ -126,11 +128,11 @@ export function InvoicesScreen() {
       });
     }
     cols.push(
-      { id: 'due', header: 'Due', width: '104px', align: 'start', cell: (inv) => <DateText value={inv.due_date} mode="date" /> },
+      { id: 'due', header: 'Due', width: '96px', align: 'start', cell: (inv) => <DateText value={inv.due_date} mode="date" /> },
       {
         id: 'status',
         header: 'Status',
-        width: '120px',
+        width: '104px',
         align: 'start',
         cell: (inv) => (
           <span data-testid="invoice-status">
@@ -141,7 +143,7 @@ export function InvoicesScreen() {
       {
         id: 'amount',
         header: 'Amount',
-        width: '152px',
+        width: '136px',
         align: 'end',
         cell: (inv) => (
           <span data-testid="invoice-amount">
@@ -152,7 +154,7 @@ export function InvoicesScreen() {
       {
         id: 'actions',
         header: 'Actions',
-        width: '112px',
+        width: '96px',
         align: 'end',
         cell: (inv) => (
           <span className={styles.rowActions}>
@@ -298,19 +300,19 @@ export function InvoicesScreen() {
           <div className={styles.stat}>
             <dt>Outstanding</dt>
             <dd>
-              <Totals totals={stats.outstanding} />
+              <Totals totals={stats.outstanding} unknown={noData} />
             </dd>
           </div>
           <div className={styles.stat} data-danger={overdueCount > 0 ? '' : undefined}>
             <dt>Overdue</dt>
             <dd>
-              <Totals totals={stats.overdue} />
+              <Totals totals={stats.overdue} unknown={noData} />
             </dd>
           </div>
           <div className={styles.stat}>
             <dt>Paid to date</dt>
             <dd>
-              <Totals totals={stats.paid} />
+              <Totals totals={stats.paid} unknown={noData} />
             </dd>
           </div>
         </dl>

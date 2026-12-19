@@ -14,6 +14,8 @@ import { VisuallyHidden } from './VisuallyHidden';
 import { cx } from './cx';
 import styles from './DataTable.module.css';
 
+const SKELETON_ROWS = 6;
+
 const features = tableFeatures({ rowSortingFeature, rowExpandingFeature });
 
 export interface DataTableColumn<T extends object> {
@@ -45,6 +47,7 @@ export interface DataTableProps<T extends object> {
   expandable?: DataTableExpandable<T>;
   sort?: DataTableSort | null;
   onSortChange?: (sort: DataTableSort | null) => void;
+  density?: 'default' | 'tall';
   empty: ReactNode;
   loading: boolean;
   error?: ReactNode;
@@ -69,6 +72,7 @@ export function DataTable<T extends object>({
   expandable,
   sort,
   onSortChange,
+  density = 'default',
   empty,
   loading,
   error,
@@ -123,7 +127,7 @@ export function DataTable<T extends object>({
   return (
     <div className={cx(styles.layout, className)}>
       <div className={styles.scroll}>
-        <table className={styles.table}>
+        <table className={styles.table} data-density={density}>
           <caption>
             <VisuallyHidden>{caption}</VisuallyHidden>
           </caption>
@@ -169,7 +173,7 @@ export function DataTable<T extends object>({
                 <td colSpan={colSpan}>{error}</td>
               </tr>
             ) : loading ? (
-              [0, 1, 2].map((i) => (
+              Array.from({ length: SKELETON_ROWS }, (_, i) => (
                 <tr key={i} className={styles.row}>
                   {columns.map((c) => (
                     <td key={c.id} className={styles.td}>
@@ -210,9 +214,9 @@ export function DataTable<T extends object>({
                       ))}
                     </tr>
                     {expandable?.mode === 'inline' && (
-                      <tr id={detailId} hidden={!isOpen} className={styles.detailRow}>
+                      <tr id={detailId} hidden={!isOpen} role="presentation" className={styles.detailRow}>
                         {isOpen && (
-                          <td colSpan={colSpan} className={styles.detail}>
+                          <td colSpan={colSpan} role="presentation" className={styles.detail}>
                             <DetailReveal>{expandable.renderDetail(row.original)}</DetailReveal>
                           </td>
                         )}

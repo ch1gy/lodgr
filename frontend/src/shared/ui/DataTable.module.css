@@ -24,7 +24,11 @@
 }
 
 .th {
-  height: var(--space-10);
+  position: sticky;
+  top: calc(var(--space-10) + var(--space-3) + var(--border-width));
+  z-index: var(--z-sticky);
+  background-color: var(--color-bg);
+  height: var(--space-9);
   padding: var(--space-3) var(--space-4);
   border-bottom: var(--border-width-strong) solid var(--color-text);
   color: var(--color-text-muted);
@@ -86,6 +90,16 @@
 @media (min-width: 768px) {
   .td {
     height: var(--row-h);
+  }
+
+  .table[data-density="tall"] .td {
+    height: calc(var(--space-10) + var(--space-3));
+  }
+}
+
+@media (min-width: 1024px) {
+  .scroll {
+    overflow-x: visible;
   }
 }
 

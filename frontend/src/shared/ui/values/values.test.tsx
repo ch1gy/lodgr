@@ -16,6 +16,12 @@ describe('values', () => {
     const { container } = renderUi(<MoneyByCurrency totals={{ USD: 10, KES: 5000 }} size="sm" />);
     expect(container.textContent).toBe('KES 5,000USD 10');
   });
+  it('MoneyByCurrency sets the rest of the currencies at their own size', () => {
+    const { container } = renderUi(<MoneyByCurrency totals={{ USD: 10, KES: 5000 }} size="display" restSize="xl" />);
+    const [first, second] = Array.from(container.querySelectorAll('span[class*="root"]'));
+    expect(first.className).toContain('display');
+    expect(second.className).toContain('xl');
+  });
   it('DateText renders a time element with a machine value', () => {
     renderUi(<DateText value="2026-12-24" mode="date" />);
     expect(screen.getByText(/Dec 2026/).getAttribute('datetime')).toBe('2026-12-24');

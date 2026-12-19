@@ -1,0 +1,200 @@
+.shell {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  background-color: var(--color-bg);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.02'/%3E%3C/svg%3E");
+  background-size: calc(var(--space-12) * 2);
+  color: var(--color-text);
+  font-family: var(--font-text);
+}
+
+.skip {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: var(--z-toast);
+  padding: var(--space-3) var(--space-5);
+  background-color: var(--color-text);
+  color: var(--color-bg);
+  transform: translateY(-200%);
+}
+
+.skip:focus-visible {
+  transform: none;
+}
+
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background-color: var(--color-bg);
+}
+
+.mastheadInner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: calc(var(--space-10) + var(--space-2));
+  margin: 0 auto;
+  padding: 0 var(--page-gutter-mobile);
+  max-width: var(--content-max);
+  box-sizing: content-box;
+}
+
+.wordmark {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-style: italic;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.period {
+  color: var(--color-accent);
+}
+
+.nav {
+  display: flex;
+  align-items: stretch;
+  align-self: stretch;
+  gap: var(--space-7);
+  flex: 1;
+}
+
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--color-text);
+}
+
+.link[aria-current="page"] {
+  color: var(--color-text);
+}
+
+.link[aria-current="page"]::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--border-width) * -1);
+  left: 0;
+  height: var(--border-width-strong);
+  background-color: var(--color-accent);
+}
+
+.link:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto;
+}
+
+.palette {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: calc(var(--space-12) * 2.5);
+  height: var(--control-h-md);
+  padding: 0 var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--color-text-muted);
+  font-family: var(--font-text);
+  font-size: var(--text-md);
+  text-align: left;
+}
+
+.palette:hover {
+  background-color: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.palette:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.paletteIcon {
+  flex-shrink: 0;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+
+.paletteText {
+  flex: 1;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  animation: fade var(--dur-2) var(--ease-out);
+}
+
+.content[data-morphing] {
+  animation: none;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.drawerNav {
+  display: flex;
+  flex-direction: column;
+}
+
+.drawerLink {
+  min-height: var(--touch-min);
+  border-bottom: var(--border-width) solid var(--color-border);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-regular);
+  color: var(--color-text);
+}
+
+.drawerLink[aria-current="page"]::after {
+  display: none;
+}
+
+.drawerLink[aria-current="page"] {
+  color: var(--color-accent-text);
+}
+
+.drawerFoot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+}
+
+.email {
+  color: var(--color-text-muted);
+  font-family: var(--font-data);
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 768px) {
+  .mastheadInner {
+    height: calc(var(--space-10) + var(--space-3));
+    padding: 0 var(--page-gutter);
+  }
+}

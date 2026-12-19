@@ -1,0 +1,54 @@
+.wrap {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.surface {
+  position: relative;
+  z-index: var(--z-sticky);
+  background-color: var(--color-bg);
+  transform: translateX(var(--swipe-x, 0));
+  transition:
+    transform var(--dur-3) var(--ease-out),
+    opacity var(--dur-2) var(--ease-out);
+}
+
+.surface[data-dragging] {
+  transition: none;
+  user-select: none;
+}
+
+.surface[data-gone] {
+  opacity: 0;
+  transition:
+    transform var(--dur-3) var(--ease-in-out),
+    opacity var(--dur-3) var(--ease-out);
+}
+
+.acknowledge,
+.resolve {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  width: 50%;
+  padding: 0 var(--space-7);
+  font-family: var(--font-text);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+}
+
+.acknowledge {
+  left: 0;
+  background-color: var(--color-caution);
+  color: var(--color-bg);
+}
+
+.resolve {
+  right: 0;
+  justify-content: flex-end;
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+}

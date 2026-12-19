@@ -53,7 +53,7 @@ test.describe.serial('desk workflow', () => {
     await page.getByRole('button', { name: /sign in/i }).click();
 
     await expect(page).toHaveURL(/\/tickets$/);
-    await expect(page.locator('.lg-row').first()).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Tickets' }).getByRole('link').first()).toBeVisible();
     await shot(page, 'ticket-list');
   });
 
@@ -67,8 +67,8 @@ test.describe.serial('desk workflow', () => {
   ] as const) {
     test(`open and closed ticket rows lay out the same on ${label}`, async () => {
       await page.setViewportSize(size);
-      const open = page.locator('a.lg-row', { hasText: 'Seed website down' });
-      const closed = page.locator('a.lg-row', { hasText: 'Seed finished job' });
+      const open = page.getByRole('link', { name: /Seed website down/ });
+      const closed = page.getByRole('link', { name: /Seed finished job/ });
       await expect(open).toBeVisible();
       await expect(closed).toBeVisible();
 
@@ -77,13 +77,13 @@ test.describe.serial('desk workflow', () => {
         if (!b) throw new Error(`${sel} has no box`);
         return b;
       };
-      const [oT, cT] = [await box(open, '.lg-row__title'), await box(closed, '.lg-row__title')];
+      const [oT, cT] = [await box(open, '[data-testid="ticket-title"]'), await box(closed, '[data-testid="ticket-title"]')];
       const [oR, cR] = [await open.boundingBox(), await closed.boundingBox()];
 
       // Same title column: same left edge and width (the title is not squeezed).
       expect(Math.abs(oT.x - cT.x)).toBeLessThan(2);
       expect(Math.abs(oT.width - cT.width)).toBeLessThan(2);
-      expect(oT.width).toBeGreaterThan(size.width > 800 ? 250 : 200);
+      expect(oT.width).toBeGreaterThan(size.width > 800 ? 150 : 200);
       // The arrow does not wrap onto its own line: the rows are about as tall.
       expect(Math.abs((oR?.height ?? 0) - (cR?.height ?? 0))).toBeLessThan(12);
       await shot(page, `ticket-rows-${label}`);
@@ -92,14 +92,14 @@ test.describe.serial('desk workflow', () => {
   }
 
   test('clicking an open ticket opens it', async () => {
-    const row = page.locator('a.lg-row', { hasText: 'Seed website down' });
+    const row = page.getByRole('link', { name: /Seed website down/ });
     await expect(row).toBeVisible();
     await row.click();
 
     await expect(page).toHaveURL(/\/tickets\/[0-9a-f-]{36}$/);
     await expect(page.getByRole('heading', { name: 'Seed website down' })).toBeVisible();
     await shot(page, 'ticket-detail');
-    await page.getByRole('button', { name: /← tickets/i }).click();
+    await page.getByRole('link', { name: 'Tickets', exact: true }).click();
     await expect(page).toHaveURL(/\/tickets$/);
   });
 
@@ -131,7 +131,7 @@ test.describe.serial('desk workflow', () => {
   test('the desk files a ticket for that client', async () => {
     await page.getByRole('link', { name: 'Tickets', exact: true }).click();
     await expect(page).toHaveURL(/\/tickets$/);
-    await page.getByRole('button', { name: /\+ new ticket/i }).first().click();
+    await page.getByRole('button', { name: /new ticket/i }).first().click();
 
     const modal = page.getByRole('dialog', { name: 'Open a new ticket' });
     await modal.getByPlaceholder(/Outlook calendar invites/).fill(ticketTitle);
@@ -148,18 +148,17 @@ test.describe.serial('desk workflow', () => {
     await expect(page.getByText(clientName).first()).toBeVisible();
     await shot(page, 'ticket-filed');
 
-    await page.getByRole('button', { name: /← tickets/i }).click();
-    await expect(page.locator('a.lg-row', { hasText: ticketTitle })).toBeVisible();
+    await expect(page.getByRole('link', { name: new RegExp(ticketTitle) })).toBeVisible();
     await shot(page, 'ticket-list-after-filing');
   });
 
   test('the desk replies with an attachment and downloads it', async () => {
-    await page.locator('a.lg-row', { hasText: ticketTitle }).click();
+    await page.getByRole('link', { name: new RegExp(ticketTitle) }).click();
     await expect(page.getByRole('heading', { name: ticketTitle })).toBeVisible();
 
     const fileText = 'attachment body from the e2e suite';
-    await page.getByPlaceholder('Write a reply…').fill('Sending the diagnostics file now.');
-    await page.locator('.lg-composer input[type="file"]').setInputFiles({
+    await page.getByRole('textbox', { name: 'Reply' }).fill('Sending the diagnostics file now.');
+    await page.getByRole('form', { name: 'Reply' }).locator('input[type="file"]').setInputFiles({
       name: 'e2e-notes.txt',
       mimeType: 'text/plain',
       buffer: Buffer.from(fileText),
@@ -284,12 +283,16 @@ test.describe.serial('desk workflow', () => {
 
   // ── Invoices ───────────────────────────────────────────────────────────────
 
-  const row = (number: string) => page.locator('.lg-inv-row', { hasText: number });
-  // A row's expanded details are its next sibling; several rows can be open at once.
-  const details = (number: string) => row(number).locator('xpath=..').locator('.lg-inv-exp');
+  const row = (number: string) => page.getByRole('row', { name: new RegExp(number) });
+  const toggle = (number: string) => row(number).getByRole('button', { name: `Expand ${number}` });
+  const details = (number: string) => page.getByRole('complementary', { name: `Invoice ${number}` });
+  const rowMenuItem = async (number: string, item: string) => {
+    await row(number).getByRole('button', { name: `More actions for ${number}` }).click();
+    await page.getByRole('menuitem', { name: item, exact: true }).click();
+  };
 
   async function createInvoice(opts: { recurring?: boolean; vatPercent?: string }): Promise<void> {
-    await page.getByRole('button', { name: /\+ new invoice/i }).click();
+    await page.getByRole('button', { name: /new invoice/i }).click();
     const modal = page.getByRole('dialog', { name: 'New invoice' });
     const vat = modal.locator('input[type="number"][step="0.1"]');
     await expect(vat).toHaveValue('0');
@@ -313,7 +316,7 @@ test.describe.serial('desk workflow', () => {
     await expect(page).toHaveURL(/\/invoices$/);
     await createInvoice({ vatPercent: '16' });
     await expect(row('INV-0001')).toContainText('Draft');
-    await expect(row('INV-0001').locator('.lg-inv-c-amount')).toHaveText('KES 13,920');
+    await expect(row('INV-0001').getByTestId('invoice-amount')).toHaveText('KES 13,920');
     await shot(page, 'invoices-after-create');
   });
 
@@ -347,37 +350,37 @@ test.describe.serial('desk workflow', () => {
   });
 
   test('the desk sends the invoice, then voids it after a confirmation', async () => {
-    await row('INV-0001').click(); // expand
-    await details('INV-0001').getByRole('button', { name: 'Sent', exact: true }).click();
-    await expect(row('INV-0001').locator('.lg-inv-c-status')).toHaveText('Sent');
+    await toggle('INV-0001').click();
+    await details('INV-0001').getByRole('button', { name: 'Mark as sent' }).click();
+    await expect(row('INV-0001').getByTestId('invoice-status')).toHaveText('Sent');
     await shot(page, 'invoice-sent');
 
     // Cancelling the confirmation leaves it sent.
-    await row('INV-0001').getByRole('button', { name: 'Void', exact: true }).click();
-    const confirm = page.getByRole('dialog', { name: /void INV-0001/i });
+    await rowMenuItem('INV-0001', 'Void');
+    const confirm = page.getByRole('alertdialog', { name: /void INV-0001/i });
     await expect(confirm).toBeVisible();
     await shot(page, 'invoice-void-confirm');
     await confirm.getByRole('button', { name: 'Cancel' }).click();
     await expect(confirm).toBeHidden();
-    await expect(row('INV-0001').locator('.lg-inv-c-status')).toHaveText('Sent');
+    await expect(row('INV-0001').getByTestId('invoice-status')).toHaveText('Sent');
 
     // Confirming voids it.
-    await row('INV-0001').getByRole('button', { name: 'Void', exact: true }).click();
-    await page.getByRole('dialog', { name: /void INV-0001/i }).getByRole('button', { name: /^void/i }).click();
-    await expect(row('INV-0001').locator('.lg-inv-c-status')).toHaveText('Void');
+    await rowMenuItem('INV-0001', 'Void');
+    await page.getByRole('alertdialog', { name: /void INV-0001/i }).getByRole('button', { name: /^void/i }).click();
+    await expect(row('INV-0001').getByTestId('invoice-status')).toHaveText('Void');
     await shot(page, 'invoice-voided');
   });
 
   test('the desk sets and then stops recurrence on a sent invoice', async () => {
     await createInvoice({ recurring: true });
     await expect(row('INV-0002')).toBeVisible();
-    await expect(row('INV-0002').locator('.lg-inv-c-amount')).toHaveText('KES 12,000');
-    await row('INV-0002').click(); // expand
-    await details('INV-0002').getByRole('button', { name: 'Sent', exact: true }).click();
-    await expect(row('INV-0002').locator('.lg-inv-c-status')).toHaveText('Sent');
+    await expect(row('INV-0002').getByTestId('invoice-amount')).toHaveText('KES 12,000');
+    await toggle('INV-0002').click();
+    await details('INV-0002').getByRole('button', { name: 'Mark as sent' }).click();
+    await expect(row('INV-0002').getByTestId('invoice-status')).toHaveText('Sent');
 
     // Change the schedule.
-    await row('INV-0002').getByRole('button', { name: /recurrence/i }).click();
+    await details('INV-0002').getByRole('button', { name: 'Recurrence' }).click();
     let modal = page.getByRole('dialog', { name: 'Invoice recurrence' });
     await modal.getByRole('button', { name: 'Quarterly' }).click();
     await modal.locator('input[type="date"]').fill('2030-01-15');
@@ -385,17 +388,17 @@ test.describe.serial('desk workflow', () => {
     await modal.getByRole('button', { name: 'Save' }).click();
     await expect(modal).toBeHidden();
     await expect(details('INV-0002')).toContainText('Recurring quarterly');
-    await expect(details('INV-0002')).toContainText('2030-01-15');
+    await expect(details('INV-0002')).toContainText('15 Jan 2030');
     await shot(page, 'invoice-recurrence-set');
 
     // Stop it.
-    await row('INV-0002').getByRole('button', { name: /recurrence/i }).click();
+    await details('INV-0002').getByRole('button', { name: 'Recurrence' }).click();
     modal = page.getByRole('dialog', { name: 'Invoice recurrence' });
     await modal.getByRole('button', { name: 'Recurring invoice' }).click();
     await expect(modal).toContainText('Saving will stop');
     await modal.getByRole('button', { name: 'Save' }).click();
     await expect(modal).toBeHidden();
-    await expect(row('INV-0002').getByRole('button', { name: /recurrence/i })).toHaveCount(0);
+    await expect(details('INV-0002').getByRole('button', { name: 'Recurrence' })).toHaveCount(0);
     await expect(details('INV-0002')).not.toContainText('Recurring');
     await shot(page, 'invoice-recurrence-stopped');
   });

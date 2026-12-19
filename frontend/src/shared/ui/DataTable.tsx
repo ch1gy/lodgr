@@ -214,9 +214,9 @@ export function DataTable<T extends object>({
                       ))}
                     </tr>
                     {expandable?.mode === 'inline' && (
-                      <tr id={detailId} hidden={!isOpen} role="presentation" className={styles.detailRow}>
+                      <tr id={detailId} hidden={!isOpen} className={styles.detailRow}>
                         {isOpen && (
-                          <td colSpan={colSpan} role="presentation" className={styles.detail}>
+                          <td colSpan={colSpan} className={styles.detail}>
                             <DetailReveal>{expandable.renderDetail(row.original)}</DetailReveal>
                           </td>
                         )}

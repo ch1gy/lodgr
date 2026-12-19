@@ -7,7 +7,8 @@ import { Money } from '../../shared/ui/values/Money';
 import { StatusBadge } from '../../shared/ui/values/StatusBadge';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { invoiceTotals, validInvoiceTransitions } from '../../utils/invoiceMath';
-import { InvoiceDetail, MOVE_LABEL } from './InvoiceDetail';
+import { InvoiceDetail } from './InvoiceDetail';
+import { MOVE_LABEL } from './moveLabel';
 import type { InvoiceActions } from './invoiceActions';
 import styles from './InvoiceList.module.css';
 

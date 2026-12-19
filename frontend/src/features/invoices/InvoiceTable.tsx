@@ -4,12 +4,13 @@ import type { InvoiceResponse } from '../../api/types';
 import { Button } from '../../shared/ui/Button';
 import { DataTable } from '../../shared/ui/DataTable';
 import type { DataTableColumn } from '../../shared/ui/DataTable';
-import { Menu, type MenuEntry } from '../../shared/ui/Menu';
+import { Menu } from '../../shared/ui/Menu';
 import { DateText } from '../../shared/ui/values/DateText';
 import { Money } from '../../shared/ui/values/Money';
 import { StatusBadge } from '../../shared/ui/values/StatusBadge';
 import { invoiceTotals, isOverdue } from '../../utils/invoiceMath';
 import { InvoiceDetail } from './InvoiceDetail';
+import { menuEntries } from './menuEntries';
 import type { InvoiceActions } from './invoiceActions';
 import styles from './InvoiceTable.module.css';
 
@@ -22,16 +23,6 @@ export interface InvoiceTableProps {
   loading: boolean;
   error?: ReactNode;
   empty: ReactNode;
-}
-
-export function menuEntries(invoice: InvoiceResponse, actions: InvoiceActions): MenuEntry[] {
-  const entries: MenuEntry[] = [];
-  const live = invoice.status === 'sent' || invoice.status === 'paid';
-  if (invoice.status === 'draft') entries.push({ label: 'Edit', onSelect: () => actions.edit(invoice) });
-  if (live && invoice.recurring) entries.push({ label: 'Recurrence', onSelect: () => actions.recurrence(invoice) });
-  if (invoice.status === 'draft') entries.push({ label: 'Delete draft', tone: 'danger', onSelect: () => actions.remove(invoice) });
-  if (live) entries.push({ label: 'Void', tone: 'danger', onSelect: () => actions.move(invoice, 'void') });
-  return entries;
 }
 
 export function InvoiceTable({ invoices, isDesk, today, clientName, actions, loading, error, empty }: InvoiceTableProps) {
@@ -159,7 +150,7 @@ export function InvoiceTable({ invoices, isDesk, today, clientName, actions, loa
         mode: 'inline',
         label: (inv) => `Details for ${inv.number}`,
         renderDetail: (inv) => (
-          <section role="region" aria-label={`Invoice ${inv.number}`}>
+          <section aria-label={`Invoice ${inv.number}`}>
             <InvoiceDetail invoice={inv} isDesk={isDesk} onMove={(status) => actions.move(inv, status)} />
           </section>
         ),

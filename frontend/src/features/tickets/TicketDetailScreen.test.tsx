@@ -1,8 +1,8 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { CSPProvider } from '@base-ui/react/csp-provider';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
+import { Route, Routes, useNavigate } from 'react-router-dom';
+import { renderUi } from '../../shared/ui/testing';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TicketWithThread } from '../../api/types';
@@ -56,17 +56,14 @@ function Jump() {
 function mount() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   client.setQueryData(['ticket', 'bbbbbbbb-0000'], makeTicket('bbbbbbbb-0000', 'Ticket B'));
-  return render(
-    <CSPProvider disableStyleElements>
-      <QueryClientProvider client={client}>
-        <MemoryRouter initialEntries={['/tickets/aaaaaaaa-0000']}>
-          <Jump />
-          <Routes>
-            <Route path="/tickets/:id" element={<TicketDetailRoute />} />
-          </Routes>
-        </MemoryRouter>
-      </QueryClientProvider>
-    </CSPProvider>,
+  return renderUi(
+    <QueryClientProvider client={client}>
+      <Jump />
+      <Routes>
+        <Route path="/tickets/:id" element={<TicketDetailRoute />} />
+      </Routes>
+    </QueryClientProvider>,
+    ['/tickets/aaaaaaaa-0000'],
   );
 }
 

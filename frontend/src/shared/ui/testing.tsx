@@ -5,10 +5,10 @@ import { MemoryRouter } from 'react-router-dom';
 import { axe } from 'jest-axe';
 import { expect } from 'vitest';
 
-export function renderUi(ui: ReactElement) {
+export function renderUi(ui: ReactElement, initialEntries: string[] = ['/']) {
   return render(
     <CSPProvider disableStyleElements>
-      <MemoryRouter>{ui}</MemoryRouter>
+      <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
     </CSPProvider>,
   );
 }

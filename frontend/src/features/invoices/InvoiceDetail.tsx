@@ -4,14 +4,8 @@ import { DateText } from '../../shared/ui/values/DateText';
 import { Money } from '../../shared/ui/values/Money';
 import { StatusBadge } from '../../shared/ui/values/StatusBadge';
 import { invoiceTotals, validInvoiceTransitions } from '../../utils/invoiceMath';
+import { MOVE_LABEL } from './moveLabel';
 import styles from './InvoiceDetail.module.css';
-
-export const MOVE_LABEL: Record<InvoiceStatus, string> = {
-  draft: 'Back to draft',
-  sent: 'Mark as sent',
-  paid: 'Mark as paid',
-  void: 'Void',
-};
 
 export interface InvoiceDetailProps {
   invoice: InvoiceResponse;

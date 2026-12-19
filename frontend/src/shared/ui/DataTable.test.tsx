@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -31,6 +32,22 @@ describe('DataTable', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(document.getElementById(toggle.getAttribute('aria-controls') ?? '')?.textContent).toBe('detail for Ada');
     await expectNoA11yViolations(container);
+  });
+  it('keeps a row open when its data refreshes', async () => {
+    function Harness() {
+      const [bump, setBump] = useState(0);
+      return (
+        <>
+          <button onClick={() => setBump((n) => n + 1)}>refresh</button>
+          <DataTable caption="T" columns={columns} rows={rows.map((r) => ({ ...r, total: r.total + bump }))} getRowId={(r) => r.id} empty="none" loading={false}
+            expandable={{ mode: 'inline', label: (r) => 'Expand ' + r.name, renderDetail: (r) => 'detail for ' + r.name }} />
+        </>
+      );
+    }
+    renderUi(<Harness />);
+    await userEvent.click(screen.getByRole('button', { name: 'Expand Ada' }));
+    await userEvent.click(screen.getByRole('button', { name: 'refresh' }));
+    expect(screen.getByRole('button', { name: 'Expand Ada' }).getAttribute('aria-expanded')).toBe('true');
   });
   it('reports sort changes and sets aria-sort', async () => {
     const onSortChange = vi.fn();

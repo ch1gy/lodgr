@@ -1,0 +1,101 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-right: var(--border-width) solid var(--color-border);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--space-10);
+  padding: 0 var(--space-3) 0 var(--space-5);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+}
+
+.count {
+  flex: 1;
+  color: var(--color-text-muted);
+  font-family: var(--font-data);
+  font-size: var(--text-sm);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--space-9);
+  padding: 0 var(--space-5);
+  border-bottom: var(--border-width) solid var(--color-border);
+  color: var(--color-text);
+  font-size: var(--text-md);
+  text-decoration: none;
+}
+
+.item:hover {
+  background-color: var(--color-surface-raised);
+}
+
+.item[aria-current="page"] {
+  background-color: var(--color-highlight);
+  font-weight: var(--weight-medium);
+}
+
+.item:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: calc(var(--focus-offset) * -1);
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.root[data-collapsed] .head {
+  flex-direction: column;
+  justify-content: center;
+  height: auto;
+  min-height: var(--space-10);
+  padding: var(--space-3) 0;
+}
+
+.root[data-collapsed] .title,
+.root[data-collapsed] .count {
+  display: none;
+}
+
+.strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  margin: var(--space-4) 0;
+}
+
+.stripCount {
+  color: var(--color-accent-text);
+  font-family: var(--font-data);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+}
+
+.stripLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  writing-mode: vertical-rl;
+}

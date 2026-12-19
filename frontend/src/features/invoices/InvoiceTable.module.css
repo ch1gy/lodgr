@@ -1,0 +1,59 @@
+.invoice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.numberLine {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.number {
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+}
+
+.kra {
+  color: var(--color-text-muted);
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+}
+
+.client {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.date {
+  font-family: var(--font-data);
+  font-size: var(--text-sm);
+  font-variant-numeric: var(--numeric);
+}
+
+.due {
+  display: flex;
+  flex-direction: column;
+}
+
+.due[data-late] .date {
+  color: var(--color-accent-text);
+}
+
+.overdue {
+  color: var(--color-accent-text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}

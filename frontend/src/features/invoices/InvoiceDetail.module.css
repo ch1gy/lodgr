@@ -44,11 +44,14 @@
 .items [data-num] {
   padding-right: 0;
   padding-left: var(--space-4);
+  text-align: end;
+  white-space: nowrap;
+}
+
+.items td[data-num] {
   font-family: var(--font-data);
   font-size: var(--text-md);
   font-variant-numeric: var(--numeric);
-  text-align: end;
-  white-space: nowrap;
 }
 
 .itemName {

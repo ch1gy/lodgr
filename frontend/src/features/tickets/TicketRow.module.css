@@ -129,8 +129,14 @@
 }
 
 .recurring {
-  flex-shrink: 0;
-  color: var(--color-text-muted);
+  margin-left: var(--space-3);
+  color: var(--color-accent-text);
+  font-size: var(--text-sm);
+}
+
+.noSla {
+  color: var(--color-text-faint);
+  font-family: var(--font-data);
   font-size: var(--text-sm);
 }
 

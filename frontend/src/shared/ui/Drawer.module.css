@@ -133,7 +133,14 @@
 }
 
 .footer {
+  position: sticky;
+  bottom: 0;
   display: flex;
   justify-content: flex-end;
   gap: var(--space-3);
+  --bleed: calc(var(--space-5) * -1);
+  margin: 0 var(--bleed) var(--bleed);
+  padding: var(--space-4) var(--space-5);
+  border-top: var(--border-width) solid var(--color-border);
+  background-color: var(--color-surface-raised);
 }

@@ -4,6 +4,7 @@ import { ChevronRight } from 'lucide-react';
 import type { TicketResponse } from '../../api/types';
 import { SlaOdometer } from '../../shared/signature/SlaOdometer';
 import { SwipeRow } from '../../shared/signature/SwipeRow';
+import { VisuallyHidden } from '../../shared/ui/VisuallyHidden';
 import { Avatar } from '../../shared/ui/Avatar';
 import { Checkbox } from '../../shared/ui/Checkbox';
 import { DateText } from '../../shared/ui/values/DateText';
@@ -90,9 +91,11 @@ export function TicketRow({
             <span className={styles.title} data-testid="ticket-title">
               {ticket.title}
             </span>
+          </span>
+          <span className={styles.category}>
+            {ticket.category ?? TICKET_TYPE_LABEL[ticket.ticket_type]}
             {ticket.recurring && <span className={styles.recurring}>Recurring</span>}
           </span>
-          <span className={styles.category}>{ticket.category ?? TICKET_TYPE_LABEL[ticket.ticket_type]}</span>
         </span>
         <span className={styles.sub}>{ticket.sub_client_name && <span className={styles.chip}>{ticket.sub_client_name}</span>}</span>
         <span className={styles.opened}>
@@ -102,7 +105,14 @@ export function TicketRow({
           <StatusBadge kind="ticket" status={ticket.status} />
         </span>
         <span className={styles.sla}>
-          <SlaOdometer dueDate={ticket.due_date} estimatedCompletion={ticket.estimated_completion} />
+          {ticket.status === 'closed' ? (
+            <span className={styles.noSla}>
+              <span aria-hidden="true">–</span>
+              <VisuallyHidden>Closed</VisuallyHidden>
+            </span>
+          ) : (
+            <SlaOdometer dueDate={ticket.due_date} estimatedCompletion={ticket.estimated_completion} />
+          )}
         </span>
         <ChevronRight className={styles.chevron} aria-hidden="true" />
       </Link>

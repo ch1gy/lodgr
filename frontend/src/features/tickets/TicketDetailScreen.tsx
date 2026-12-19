@@ -19,6 +19,7 @@ import { Drawer } from '../../shared/ui/Drawer';
 import { ErrorState } from '../../shared/ui/ErrorState';
 import { IconButton } from '../../shared/ui/IconButton';
 import { LinkButton } from '../../shared/ui/LinkButton';
+import { Segmented } from '../../shared/ui/Segmented';
 import { Skeleton } from '../../shared/ui/Skeleton';
 import { toast } from '../../shared/ui/toast';
 import { DateText } from '../../shared/ui/values/DateText';
@@ -290,28 +291,19 @@ export function TicketDetailScreen({ id }: { id: string }) {
       )}
       <span className={styles.spacer} />
       {showRails && (
-        <span className={styles.modes} role="group" aria-label="Layout">
-          <Button
-            variant={!queueCollapsed && !propsCollapsed ? 'primary' : 'secondary'}
-            size="sm"
-            onClick={() => {
-              setQueueCollapsed(false);
-              setPropsCollapsed(false);
-            }}
-          >
-            Working
-          </Button>
-          <Button
-            variant={queueCollapsed && propsCollapsed ? 'primary' : 'secondary'}
-            size="sm"
-            onClick={() => {
-              setQueueCollapsed(true);
-              setPropsCollapsed(true);
-            }}
-          >
-            Reading
-          </Button>
-        </span>
+        <Segmented
+          label="Layout"
+          options={[
+            { value: 'working', label: 'Working' },
+            { value: 'reading', label: 'Reading' },
+          ]}
+          value={!queueCollapsed && !propsCollapsed ? 'working' : queueCollapsed && propsCollapsed ? 'reading' : ''}
+          onValueChange={(mode) => {
+            const reading = mode === 'reading';
+            setQueueCollapsed(reading);
+            setPropsCollapsed(reading);
+          }}
+        />
       )}
       {canOpenDetails && ticket && (
         <Button variant="secondary" size="sm" icon={PanelRightOpen} onClick={() => setDetailsOpen(true)}>

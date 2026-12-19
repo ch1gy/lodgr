@@ -249,7 +249,7 @@ export function TicketListScreen() {
           </div>
           {isDesk &&
             (mobile ? (
-              <Select label="Sort" options={SORT_OPTIONS} value={sort} onValueChange={changeSort} className={styles.sortSelect} />
+              <Select label="Sort" hideLabel options={SORT_OPTIONS} value={sort} onValueChange={changeSort} className={styles.sortSelect} />
             ) : (
               <Segmented label="Sort" options={SORT_OPTIONS} value={sort} onValueChange={changeSort} />
             ))}

@@ -130,7 +130,7 @@ export function InvoiceTable({ invoices, isDesk, today, clientName, actions, loa
               >
                 Download
               </Button>
-              {entries.length > 0 && <Menu label={`More actions for ${inv.number}`} items={entries} />}
+              <span className={styles.menuSlot}>{entries.length > 0 && <Menu label={`More actions for ${inv.number}`} items={entries} />}</span>
             </span>
           );
         },

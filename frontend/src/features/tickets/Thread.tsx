@@ -29,7 +29,7 @@ export function Thread({ entries, onDownload, downloading }: ThreadProps) {
           <span className={styles.number}>{String(index + 1).padStart(2, '0')}</span>
           <div className={styles.body}>
             <div className={styles.head}>
-              <PersonName name={entry.sender_name} role={entry.sender_role} />
+              <PersonName name={entry.sender_name} />
               <span className={styles.role}>{ROLE_LABEL[entry.sender_role]}</span>
               <span className={styles.time}>
                 <DateText value={entry.created_at} mode="datetime" />

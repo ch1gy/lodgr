@@ -9,6 +9,7 @@ import { useAuth } from '../../auth/AuthContext';
 import { CreateTicketModal } from '../../shared/legacy/modals';
 import { useRowMorph } from '../../shared/signature/useRowMorph';
 import { SwipeRow } from '../../shared/signature/SwipeRow';
+import { resolveTicket } from '../../shared/signature/resolveTicket';
 import { useMediaQuery } from '../../shared/useMediaQuery';
 import { mobileQuery } from '../../shared/breakpoints';
 import { useFlip } from '../../shared/useFlip';
@@ -190,8 +191,13 @@ export function TicketListScreen() {
 
   const bulk = useMutation({
     mutationFn: async (vars: { kind: 'ack' | 'close'; ids: string[] }) => {
-      const run = vars.kind === 'ack' ? ticketsApi.ack : ticketsApi.close;
-      await Promise.all(vars.ids.map((id) => run(id)));
+      await Promise.all(
+        vars.ids.map((id) => {
+          if (vars.kind === 'ack') return ticketsApi.ack(id);
+          const status = all.find((t) => t.id === id)?.status ?? 'open';
+          return resolveTicket(id, status);
+        }),
+      );
       return vars;
     },
     onSuccess: (vars) => {

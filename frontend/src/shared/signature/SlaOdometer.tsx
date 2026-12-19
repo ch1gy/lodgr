@@ -16,7 +16,7 @@ const STRIP = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 function Digit({ digit }: { digit: string }) {
   if (!/^\d$/.test(digit)) return <span className={styles.separator}>{digit}</span>;
   return (
-    <span className={styles.slot}>
+    <span className={styles.slot} aria-hidden="true">
       <span className={styles.strip} style={{ '--digit': Number(digit) }}>
         {STRIP.map((n) => (
           <span key={n} className={styles.digit}>

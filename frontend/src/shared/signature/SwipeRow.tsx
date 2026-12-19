@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { tickets as ticketsApi } from '../../api/tickets';
+import { resolveTicket } from './resolveTicket';
 import type { TicketStatus } from '../../api/types';
 import { extractApiError } from '../../utils/format';
 import { toast } from '../ui/toast';
@@ -55,15 +56,14 @@ export function SwipeRow({ id, status, enabled, children }: SwipeRowProps) {
   const commitClose = useCallback(
     (mounted: boolean) => {
       pending.current = null;
-      ticketsApi
-        .close(id)
+      resolveTicket(id, status)
         .then(() => qc.invalidateQueries({ queryKey: ['tickets'] }))
         .catch((error: unknown) => {
           if (mounted) restore();
           toast.show({ title: extractApiError(error, 'Could not resolve the ticket'), tone: 'error' });
         });
     },
-    [id, qc, restore],
+    [id, status, qc, restore],
   );
 
   const commitRef = useRef(commitClose);

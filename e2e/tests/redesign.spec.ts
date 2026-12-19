@@ -1,5 +1,5 @@
 import { test, expect, desk } from '../support/helpers';
-import { SEED, seedAll } from '../support/seed';
+import { SEED, SEEDED_TICKET_TITLES, seedAll } from '../support/seed';
 import type { Page } from '@playwright/test';
 
 test.describe.serial('command desk screens', () => {
@@ -29,8 +29,7 @@ test.describe.serial('command desk screens', () => {
   const row = (number: string) => page.getByRole('row', { name: new RegExp(number) });
 
   test('the list shows every seeded ticket with a real label and status', async () => {
-    await expect(page.getByRole('list', { name: 'Tickets' }).getByRole('link')).toHaveCount(11);
-    await expect(ticketLink(SEED.threadTicket)).toBeVisible();
+    for (const title of SEEDED_TICKET_TITLES) await expect(ticketLink(title)).toBeVisible();
     await expect(page.getByRole('searchbox', { name: 'Search tickets' })).toBeVisible();
     await expect(page.getByRole('group', { name: 'Status' })).toBeVisible();
   });

@@ -113,3 +113,5 @@ export async function seedAll(base: string, email: string, password: string): Pr
   await invoice({ client_id: b.id, billed_to_name: SEED.clientB.name, currency: 'USD', issued_date: ymd(-50), due_date: ymd(-20), items: [{ name: 'Security review', qty: 3, rate: 850 }], tax_rate: 0 }, 'paid');
   await invoice({ client_id: b.id, billed_to_name: SEED.clientB.name, currency: 'USD', issued_date: ymd(-35), due_date: ymd(-5), items: [{ name: 'Duplicate order', qty: 1, rate: 600 }], tax_rate: 0 }, 'void');
 }
+
+export const SEEDED_TICKET_TITLES = TICKETS.map((t) => t.title);

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -31,6 +32,31 @@ describe('DataTable', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(document.getElementById(toggle.getAttribute('aria-controls') ?? '')?.textContent).toBe('detail for Ada');
     await expectNoA11yViolations(container);
+  });
+  it('keeps an open row open when the rows are replaced by a refetch', async () => {
+    function Harness() {
+      const [bump, setBump] = useState(0);
+      return (
+        <>
+          <button type="button" onClick={() => setBump((n) => n + 1)}>
+            Refetch
+          </button>
+          <DataTable
+            caption="T"
+            columns={columns}
+            rows={rows.map((r) => ({ ...r, total: r.total + bump }))}
+            getRowId={(r) => r.id}
+            empty="none"
+            loading={false}
+            expandable={{ mode: 'inline', label: (r) => 'Expand ' + r.name, renderDetail: (r) => 'detail for ' + r.name }}
+          />
+        </>
+      );
+    }
+    renderUi(<Harness />);
+    await userEvent.click(screen.getByRole('button', { name: 'Expand Ada' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Refetch' }));
+    expect(screen.getByRole('button', { name: 'Expand Ada' }).getAttribute('aria-expanded')).toBe('true');
   });
   it('reports sort changes and sets aria-sort', async () => {
     const onSortChange = vi.fn();

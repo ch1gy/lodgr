@@ -90,6 +90,7 @@ export function DataTable<T extends object>({
     data: rows,
     getRowId,
     manualSorting: true,
+    autoResetExpanded: false,
     getRowCanExpand: () => Boolean(expandable),
     state: { sorting, expanded },
     onSortingChange: (updater) => {

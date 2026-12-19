@@ -359,7 +359,7 @@ test.describe.serial('desk workflow', () => {
 
     // Cancelling the confirmation leaves it sent.
     await details('INV-0001').getByRole('button', { name: 'Void', exact: true }).click();
-    const confirm = page.getByRole('dialog', { name: /void INV-0001/i });
+    const confirm = page.getByRole('alertdialog', { name: /void INV-0001/i });
     await expect(confirm).toBeVisible();
     await shot(page, 'invoice-void-confirm');
     await confirm.getByRole('button', { name: 'Cancel' }).click();
@@ -368,7 +368,7 @@ test.describe.serial('desk workflow', () => {
 
     // Confirming voids it.
     await details('INV-0001').getByRole('button', { name: 'Void', exact: true }).click();
-    await page.getByRole('dialog', { name: /void INV-0001/i }).getByRole('button', { name: /^void/i }).click();
+    await page.getByRole('alertdialog', { name: /void INV-0001/i }).getByRole('button', { name: /^void/i }).click();
     await expect(row('INV-0001').getByTestId('invoice-status')).toHaveText('Void');
     await shot(page, 'invoice-voided');
   });

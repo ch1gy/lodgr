@@ -49,6 +49,26 @@ describe('DataTable', () => {
     await userEvent.click(screen.getByRole('button', { name: 'refresh' }));
     expect(screen.getByRole('button', { name: 'Expand Ada' }).getAttribute('aria-expanded')).toBe('true');
   });
+  it('does not remount cell contents when the parent re-renders with new columns', async () => {
+    function Harness() {
+      const [bump, setBump] = useState(0);
+      const cols = [
+        { id: 'name', header: 'Name', cell: (r: Row) => <input aria-label={'note ' + r.name} />, align: 'start' as const, width: '12rem' },
+        { id: 'total', header: 'Total', cell: (r: Row) => r.total + bump, align: 'end' as const, width: '6rem' },
+      ];
+      return (
+        <>
+          <button onClick={() => setBump((n) => n + 1)}>refresh</button>
+          <DataTable caption="T" columns={cols} rows={rows} getRowId={(r) => r.id} empty="none" loading={false} />
+        </>
+      );
+    }
+    renderUi(<Harness />);
+    await userEvent.type(screen.getByLabelText('note Ada'), 'keep');
+    await userEvent.click(screen.getByRole('button', { name: 'refresh' }));
+    expect((screen.getByLabelText('note Ada') as HTMLInputElement).value).toBe('keep');
+    expect(screen.getByText('6')).toBeTruthy();
+  });
   it('reports sort changes and sets aria-sort', async () => {
     const onSortChange = vi.fn();
     renderUi(<DataTable caption="T" columns={columns} rows={rows} getRowId={(r) => r.id} empty="none" loading={false} sort={{ columnId: 'name', direction: 'asc' }} onSortChange={onSortChange} />);

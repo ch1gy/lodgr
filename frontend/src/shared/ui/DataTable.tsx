@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   rowExpandingFeature,
   rowSortingFeature,
@@ -85,15 +85,22 @@ export function DataTable<T extends object>({
     [sort],
   );
 
+  const latest = useRef(columns);
+  latest.current = columns;
+  const columnKey = columns.map((c) => `${c.id}:${c.sortable ? 1 : 0}`).join('|');
+
   const defs = useMemo<ColumnDef<typeof features, T>[]>(
     () =>
-      columns.map((c) => ({
-        id: c.id,
-        header: c.header,
-        enableSorting: Boolean(c.sortable),
-        cell: ({ row }: { row: { original: T } }) => c.cell(row.original),
-      })) as ColumnDef<typeof features, T>[],
-    [columns],
+      columnKey.split('|').map((entry, index) => {
+        const [id, sortable] = entry.split(':');
+        return {
+          id,
+          header: latest.current[index].header,
+          enableSorting: sortable === '1',
+          cell: ({ row }: { row: { original: T } }) => latest.current[index].cell(row.original),
+        };
+      }) as ColumnDef<typeof features, T>[],
+    [columnKey],
   );
 
   const table = useTable({

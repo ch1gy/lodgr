@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { Ellipsis, type LucideIcon } from 'lucide-react';
 import { buttonClass } from './buttonClass';
@@ -8,7 +8,7 @@ import styles from './Menu.module.css';
 
 export interface MenuAction {
   label: string;
-  onSelect: () => void;
+  onSelect: (opener: HTMLElement | null) => void;
   icon?: LucideIcon;
   tone?: 'danger';
   disabled?: boolean;
@@ -24,9 +24,10 @@ export interface MenuProps {
 }
 
 export function Menu({ label, trigger, items, className }: MenuProps) {
+  const triggerRef = useRef<HTMLButtonElement>(null);
   return (
     <BaseMenu.Root>
-      <BaseMenu.Trigger aria-label={label} className={buttonClass('ghost', 'md', className, trigger === undefined)}>
+      <BaseMenu.Trigger ref={triggerRef} aria-label={label} className={buttonClass('ghost', 'md', className, trigger === undefined)}>
         {trigger ?? <Ellipsis className={buttonStyles.icon} />}
       </BaseMenu.Trigger>
       <BaseMenu.Portal>
@@ -40,7 +41,7 @@ export function Menu({ label, trigger, items, className }: MenuProps) {
                   <BaseMenu.Item
                     key={entry.label}
                     disabled={entry.disabled}
-                    onClick={entry.onSelect}
+                    onClick={() => entry.onSelect(triggerRef.current)}
                     className={cx(styles.item, entry.tone === 'danger' && styles.danger)}
                   >
                     {Icon && <Icon className={styles.icon} />}

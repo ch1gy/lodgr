@@ -38,6 +38,7 @@ const SORT_OPTIONS = [
 interface Pending {
   kind: 'paid' | 'void' | 'delete';
   invoice: InvoiceResponse;
+  opener: HTMLElement | null;
 }
 
 function summary(counts: Record<StatusFilter, number>): string {
@@ -56,7 +57,12 @@ export function InvoicesScreen() {
   const [createOpen, setCreateOpen] = useState(false);
   const [editing, setEditing] = useState<InvoiceResponse | null>(null);
   const [recurrence, setRecurrence] = useState<InvoiceResponse | null>(null);
-  const [pending, setPending] = useState<Pending | null>(null);
+  const [pending, setPendingState] = useState<Pending | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const setPending = (next: Pending) => {
+    setPendingState(next);
+    setConfirmOpen(true);
+  };
 
   const invoicesQ = useQuery({ queryKey: ['invoices'], queryFn: () => admin.listInvoices() });
   const clientsQ = useQuery({ queryKey: ['clients'], queryFn: () => admin.listClients(), enabled: isDesk });
@@ -114,10 +120,10 @@ export function InvoicesScreen() {
       download: (inv) => void downloadInvoice(inv.id, inv.number),
       edit: setEditing,
       recurrence: setRecurrence,
-      remove: (invoice) => setPending({ kind: 'delete', invoice }),
-      move: (invoice, status) => {
-        if (status === 'void') setPending({ kind: 'void', invoice });
-        else if (status === 'paid') setPending({ kind: 'paid', invoice });
+      remove: (invoice, opener = null) => setPending({ kind: 'delete', invoice, opener }),
+      move: (invoice, status, opener = null) => {
+        if (status === 'void') setPending({ kind: 'void', invoice, opener });
+        else if (status === 'paid') setPending({ kind: 'paid', invoice, opener });
         else statusM.mutate({ id: invoice.id, status });
       },
     }),
@@ -255,10 +261,9 @@ export function InvoicesScreen() {
           body={pendingCopy.body}
           confirmLabel={pendingCopy.confirm}
           tone={pendingCopy.tone}
-          open
-          onOpenChange={(next) => {
-            if (!next) setPending(null);
-          }}
+          open={confirmOpen}
+          returnFocusTo={pending?.opener}
+          onOpenChange={setConfirmOpen}
           onConfirm={confirmPending}
         />
       )}

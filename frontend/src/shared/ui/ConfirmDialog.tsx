@@ -15,6 +15,7 @@ export interface ConfirmDialogProps {
   onConfirm: () => Promise<void> | void;
   pending?: boolean;
   typedConfirmation?: string;
+  returnFocusTo?: HTMLElement | null;
 }
 
 export function ConfirmDialog({
@@ -28,6 +29,7 @@ export function ConfirmDialog({
   onConfirm,
   pending = false,
   typedConfirmation,
+  returnFocusTo,
 }: ConfirmDialogProps) {
   const [busy, setBusy] = useState(false);
   const [typed, setTyped] = useState('');
@@ -54,7 +56,7 @@ export function ConfirmDialog({
       <AlertDialog.Portal>
         <AlertDialog.Backdrop className={styles.backdrop} />
         <AlertDialog.Viewport className={styles.viewport}>
-          <AlertDialog.Popup className={styles.popup}>
+          <AlertDialog.Popup className={styles.popup} finalFocus={returnFocusTo ? () => returnFocusTo : undefined}>
             <AlertDialog.Title className={styles.title}>{title}</AlertDialog.Title>
             <AlertDialog.Description className={styles.body}>{body}</AlertDialog.Description>
             {typedConfirmation !== undefined && (

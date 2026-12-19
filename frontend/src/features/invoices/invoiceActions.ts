@@ -5,6 +5,6 @@ export interface InvoiceActions {
   download: (invoice: InvoiceResponse) => void;
   edit: (invoice: InvoiceResponse) => void;
   recurrence: (invoice: InvoiceResponse) => void;
-  remove: (invoice: InvoiceResponse) => void;
-  move: (invoice: InvoiceResponse, status: InvoiceStatus) => void;
+  remove: (invoice: InvoiceResponse, opener?: HTMLElement | null) => void;
+  move: (invoice: InvoiceResponse, status: InvoiceStatus, opener?: HTMLElement | null) => void;
 }

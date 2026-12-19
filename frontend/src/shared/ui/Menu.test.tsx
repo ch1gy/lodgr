@@ -14,6 +14,7 @@ describe('Menu', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Row actions' }));
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Archive' }));
     expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSelect.mock.calls[0][0]).toBe(screen.getByRole('button', { name: 'Row actions' }));
   });
 });
 

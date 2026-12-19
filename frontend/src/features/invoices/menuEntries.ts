@@ -7,7 +7,7 @@ export function menuEntries(invoice: InvoiceResponse, actions: InvoiceActions): 
   const live = invoice.status === 'sent' || invoice.status === 'paid';
   if (invoice.status === 'draft') entries.push({ label: 'Edit', onSelect: () => actions.edit(invoice) });
   if (live && invoice.recurring) entries.push({ label: 'Recurrence', onSelect: () => actions.recurrence(invoice) });
-  if (invoice.status === 'draft') entries.push({ label: 'Delete draft', tone: 'danger', onSelect: () => actions.remove(invoice) });
-  if (live) entries.push({ label: 'Void', tone: 'danger', onSelect: () => actions.move(invoice, 'void') });
+  if (invoice.status === 'draft') entries.push({ label: 'Delete draft', tone: 'danger', onSelect: (opener) => actions.remove(invoice, opener) });
+  if (live) entries.push({ label: 'Void', tone: 'danger', onSelect: (opener) => actions.move(invoice, 'void', opener) });
   return entries;
 }

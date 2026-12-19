@@ -292,7 +292,7 @@ test.describe.serial('desk workflow', () => {
   };
 
   async function createInvoice(opts: { recurring?: boolean; vatPercent?: string }): Promise<void> {
-    await page.getByRole('button', { name: /new invoice/i }).click();
+    await page.getByRole('button', { name: /new invoice/i }).first().click();
     const modal = page.getByRole('dialog', { name: 'New invoice' });
     const vat = modal.locator('input[type="number"][step="0.1"]');
     await expect(vat).toHaveValue('0');

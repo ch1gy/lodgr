@@ -92,16 +92,17 @@
 
 .arrived {
   position: sticky;
-  top: var(--space-3);
+  top: 0;
   z-index: var(--z-sticky);
   display: flex;
   justify-content: center;
-  height: 0;
-  overflow: visible;
+  padding: var(--space-3) var(--space-5);
+  border-bottom: var(--border-width) solid var(--color-border);
+  background-color: var(--color-surface);
 }
 
 .pill {
-  box-shadow: var(--shadow-2);
+  box-shadow: var(--shadow-1);
 }
 
 .pager {

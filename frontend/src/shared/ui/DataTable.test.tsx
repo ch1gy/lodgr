@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
+import { CSPProvider } from '@base-ui/react/csp-provider';
+import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import { expectNoA11yViolations, renderUi } from './testing';
 import { DataTable } from './DataTable';
@@ -44,6 +46,39 @@ describe('DataTable', () => {
     expect(screen.getByText('Nothing yet')).toBeTruthy();
     rerender(<DataTable caption="T" columns={columns} rows={[]} getRowId={(r: Row) => r.id} empty="x" loading={false} error={<ErrorState title="Broke" body="b" onRetry={() => {}} />} />);
     expect(screen.getByRole('alert').textContent).toContain('Broke');
+  });
+});
+
+describe('DataTable panel mode', () => {
+  const table = (data: Row[], defaultExpandedId?: string) => (
+    <DataTable caption="T" columns={columns} rows={data} getRowId={(r) => r.id} empty="none" loading={false}
+      expandable={{ mode: 'panel', label: (r) => 'Expand ' + r.name, panelLabel: (r) => 'Detail ' + r.name, defaultExpandedId, renderDetail: (r) => 'detail for ' + r.name }} />
+  );
+  it('keeps the panel open when the rows are refetched', async () => {
+    const { rerender } = renderUi(table(rows));
+    await userEvent.click(screen.getByRole('button', { name: 'Expand Ada' }));
+    expect(screen.getByRole('complementary', { name: 'Detail Ada' })).toBeTruthy();
+    rerender(<CSPProvider disableStyleElements><MemoryRouter>{table(rows.map((r) => ({ ...r })))}</MemoryRouter></CSPProvider>);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(screen.getByRole('complementary', { name: 'Detail Ada' })).toBeTruthy();
+  });
+  it('shows one panel at a time and starts open on defaultExpandedId', async () => {
+    renderUi(table(rows, 'r2'));
+    expect(screen.getByRole('complementary', { name: 'Detail Bob' })).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Expand Ada' }));
+    expect(screen.queryByRole('complementary', { name: 'Detail Bob' })).toBeNull();
+    expect(screen.getByRole('complementary', { name: 'Detail Ada' })).toBeTruthy();
+  });
+  it('Escape closes the panel and returns focus to the row toggle', async () => {
+    renderUi(table(rows));
+    const toggle = screen.getByRole('button', { name: 'Expand Ada' });
+    await userEvent.click(toggle);
+    const panel = screen.getByRole('complementary', { name: 'Detail Ada' });
+    panel.tabIndex = -1;
+    panel.focus();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('complementary')).toBeNull();
+    await vi.waitFor(() => expect(document.activeElement).toBe(toggle));
   });
 });
 
